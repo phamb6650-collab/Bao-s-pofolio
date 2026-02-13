@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hồ Sơ Sensei - Schale Database</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap');
+
+        :root {
+            --ba-blue: #00AEEF;
+            --ba-dark: #2B3A42;
+            --ba-bg: #F3F8FC;
+            --ba-white: #FFFFFF;
+            --ba-gray: #8D99A5;
+            --ba-shadow: rgba(0, 174, 239, 0.15);
+            --tech-font: 'Nunito', sans-serif;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: var(--tech-font);
+            background-color: var(--ba-bg);
+            background-image: 
+                linear-gradient(rgba(0, 174, 239, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 174, 239, 0.05) 1px, transparent 1px);
+            background-size: 40px 40px;
+            color: var(--ba-dark);
+            overflow-x: hidden;
+            cursor: url('data:image/svg+xml;utf8,<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5.5 3.5L11.5 19.5L14.5 12.5L21.5 9.5L5.5 3.5Z" fill="%2300AEEF" stroke="white" stroke-width="2"/></svg>'), auto;
+        }
+
+        /* --- LAYOUT --- */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            padding-left: 100px; /* Space for sidebar */
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 30px;
+        }
+
+        /* --- SIDEBAR (Consistent with other pages) --- */
+        .sidebar {
+            position: fixed; left: 0; top: 0; bottom: 0; width: 80px;
+            background: var(--ba-white); border-right: 1px solid rgba(0,0,0,0.05);
+            display: flex; flex-direction: column; align-items: center; padding-top: 100px;
+            z-index: 100; box-shadow: 2px 0 15px rgba(0,0,0,0.02);
+        }
+        .sidebar-btn {
+            width: 50px; height: 50px; margin-bottom: 20px; border-radius: 15px;
+            background: #F0F4F8; color: var(--ba-blue);
+            display: flex; justify-content: center; align-items: center;
+            cursor: pointer; transition: all 0.3s; font-size: 20px;
+        }
+        .sidebar-btn:hover, .sidebar-btn.active {
+            background: var(--ba-blue); color: white; transform: scale(1.1);
+            box-shadow: 0 5px 15px var(--ba-shadow);
+        }
+
+        /* --- HEADER --- */
+        .header-banner {
+            grid-column: 1 / -1;
+            background: white;
+            padding: 20px 30px;
+            border-radius: 20px;
+            border-left: 8px solid var(--ba-blue);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 10px; position: relative; overflow: hidden;
+        }
+        .header-banner::after {
+            content: 'SCHALE PERSONNEL DATABASE';
+            position: absolute; right: 20px; bottom: 10px;
+            font-size: 50px; font-weight: 900; color: rgba(0, 174, 239, 0.05);
+            pointer-events: none;
+        }
+        .page-title h1 { font-size: 28px; font-weight: 800; color: var(--ba-dark); margin: 0; }
+        .page-title span { font-size: 14px; color: var(--ba-gray); font-weight: 600; letter-spacing: 1px; }
+
+        /* --- ANIMATIONS --- */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-up { opacity: 0; animation: fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .delay-1 { animation-delay: 0.1s; }
+        .delay-2 { animation-delay: 0.2s; }
+        .delay-3 { animation-delay: 0.3s; }
+
+        /* --- LEFT COLUMN: ID CARD --- */
+        .id-card {
+            background: rgba(255, 255, 255, 0.9); border-radius: 20px; padding: 30px;
+            text-align: center; position: relative;
+            box-shadow: 0 20px 50px rgba(0, 174, 239, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            overflow: hidden;
+        }
+        .id-card::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 120px;
+            background: linear-gradient(135deg, var(--ba-blue), #4DD0E1);
+            z-index: 0;
+        }
+        .avatar-container {
+            width: 140px; height: 140px; margin: 40px auto 20px;
+            border-radius: 50%; border: 5px solid white;
+            position: relative; z-index: 1;
+            background: #eee; overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .avatar-container img { width: 100%; height: 100%; object-fit: cover; }
+        
+        .sensei-name { font-size: 24px; font-weight: 800; margin-bottom: 5px; }
+        .sensei-role { 
+            background: rgba(0, 174, 239, 0.1); color: var(--ba-blue);
+            padding: 5px 15px; border-radius: 20px; font-size: 14px; font-weight: 700;
+            display: inline-block; margin-bottom: 20px;
+        }
+
+        .stats-grid {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+            margin-top: 20px; text-align: left;
+        }
+        .stat-item {
+            background: #F8FAFC; padding: 10px; border-radius: 10px;
+        }
+        .stat-label { font-size: 11px; color: var(--ba-gray); font-weight: 700; text-transform: uppercase; }
+        .stat-value { font-size: 14px; font-weight: 800; color: var(--ba-dark); }
+
+        /* --- RIGHT COLUMN: CONTENT --- */
+        .content-section { display: flex; flex-direction: column; gap: 30px; }
+
+        /* MomoTalk Intro */
+        .momotalk-box {
+            background: white; border-radius: 20px; padding: 25px;
+            border: 2px solid #FF90B3; position: relative;
+            display: flex; gap: 20px; align-items: flex-start;
+        }
+        .arona-avatar {
+            width: 60px; height: 60px; background: #FF90B3; border-radius: 50%; flex-shrink: 0;
+            display: flex; align-items: center; justify-content: center; color: white; font-size: 24px;
+        }
+        .dialogue { flex: 1; }
+        .dialogue-name { font-weight: 800; color: var(--ba-dark); margin-bottom: 5px; }
+        .dialogue-text { 
+            background: #F3F8FC; padding: 15px; border-radius: 0 15px 15px 15px;
+            font-size: 15px; line-height: 1.6; color: #444;
+        }
+
+        /* Skills Section */
+        .section-title {
+            font-size: 20px; font-weight: 800; color: var(--ba-dark);
+            margin-bottom: 15px; display: flex; align-items: center; gap: 10px;
+        }
+        .section-title i { color: var(--ba-blue); }
+        
+        .skill-card {
+            background: white; padding: 20px; border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.03);
+            margin-bottom: 15px; position: relative; overflow: hidden;
+            border-left: 4px solid transparent;
+            transition: transform 0.2s;
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+        .skill-card:hover { transform: translateY(-3px); }
+        
+        .skill-type {
+            position: absolute; top: 15px; right: 15px;
+            font-size: 10px; font-weight: 900; padding: 3px 8px; border-radius: 4px;
+            text-transform: uppercase;
+        }
+        .type-ex { background: var(--ba-blue); color: white; border-left-color: var(--ba-blue); }
+        .type-normal { background: #FFB74D; color: white; border-left-color: #FFB74D; }
+        .type-passive { background: #95A5A6; color: white; border-left-color: #95A5A6; }
+
+        .skill-name { font-weight: 800; font-size: 16px; margin-bottom: 5px; }
+        .skill-desc { font-size: 13px; color: var(--ba-gray); margin-bottom: 10px; }
+        
+        .progress-bg { height: 6px; background: #eee; border-radius: 3px; overflow: hidden; }
+        .progress-fill { height: 100%; background: var(--ba-blue); border-radius: 3px; width: 0; transition: width 1.5s ease-out; }
+
+        /* Timeline */
+        .timeline-item {
+            display: flex; gap: 20px; padding-bottom: 20px; position: relative;
+        }
+        .timeline-item::before {
+            content: ''; position: absolute; left: 7px; top: 30px; bottom: 0;
+            width: 2px; background: #eee;
+        }
+        .timeline-item:last-child::before { display: none; }
+        
+        .timeline-dot {
+            width: 16px; height: 16px; border-radius: 50%;
+            background: white; border: 3px solid var(--ba-blue);
+            flex-shrink: 0; margin-top: 5px; z-index: 1;
+        }
+        .timeline-content {
+            background: white; padding: 15px; border-radius: 10px; flex: 1;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.02);
+        }
+        .time-badge {
+            font-size: 11px; font-weight: 700; color: var(--ba-blue);
+            background: rgba(0, 174, 239, 0.1); padding: 2px 8px; border-radius: 4px;
+        }
+
+        /* Floating Shapes */
+        .halo {
+            position: fixed; border: 1px solid var(--ba-blue); border-radius: 50%;
+            opacity: 0.1; pointer-events: none; z-index: -1;
+        }
+
+        /* Loading */
+        #loader {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: white; z-index: 9999; display: flex; flex-direction: column;
+            justify-content: center; align-items: center;
+            transition: opacity 0.5s;
+        }
+        .loader-logo {
+            font-size: 24px; font-weight: 900; color: var(--ba-blue);
+            margin-bottom: 20px; letter-spacing: 2px;
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .container { grid-template-columns: 1fr; padding-left: 80px; }
+            .id-card { max-width: 400px; margin: 0 auto; }
+        }
+        @media (max-width: 768px) {
+            .container { padding-left: 20px; padding-bottom: 80px; }
+            .sidebar { 
+                width: 100%; height: 60px; bottom: 0; top: auto; 
+                flex-direction: row; justify-content: center; padding: 0;
+                border-top: 1px solid #eee;
+            }
+            .sidebar-btn { margin: 0 10px; width: 40px; height: 40px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Loading Screen -->
+    <div id="loader">
+        <div class="loader-logo">SCHALE DATABASE</div>
+        <div style="width: 200px; height: 4px; background: #eee; border-radius: 2px;">
+            <div id="load-bar" style="width: 0%; height: 100%; background: var(--ba-blue); transition: width 0.5s;"></div>
+        </div>
+        <div style="margin-top: 10px; font-size: 12px; color: #999;">RETRIEVING SENSEI DATA...</div>
+    </div>
+
+    <!-- Background Decoration -->
+    <div class="halo" style="width: 400px; height: 400px; top: -100px; right: -100px;"></div>
+    <div class="halo" style="width: 200px; height: 200px; bottom: 50px; left: 50px;"></div>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-btn" onclick="window.location.href='index.html'" title="Trang Chủ">
+            <i class="fas fa-home"></i>
+        </div>
+        <div class="sidebar-btn active" title="Hồ Sơ">
+            <i class="fas fa-id-card"></i>
+        </div>
+        <div class="sidebar-btn" onclick="window.location.href='arona_plana.html'" title="Chính Sách">
+            <i class="fas fa-file-alt"></i>
+        </div>
+        <div class="sidebar-btn" onclick="window.location.href='music_blue_archive.html'" title="Music">
+            <i class="fas fa-music"></i>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Header -->
+        <div class="header-banner animate-up">
+            <div class="page-title">
+                <h1>HỒ SƠ CÁ NHÂN</h1>
+                <span>SCHALE RESIDENT FILE // SENSEI</span>
+            </div>
+            <div style="text-align: right;">
+                <div style="font-weight: 800; color: var(--ba-blue); font-size: 20px;">LV. 70</div>
+                <div style="font-size: 12px; color: #999;">MAX LEVEL</div>
+            </div>
+        </div>
+
+        <!-- Left Column: Profile -->
+        <div class="left-col">
+            <div class="id-card animate-up delay-1">
+                <div class="avatar-container">
+                    <!-- Placeholder Avatar -->
+                    <img src="https://i.pinimg.com/736x/0a/26/9b/0a269b16e6f54c61993a611985499256.jpg" alt="Sensei Avatar">
+                </div>
+                <h2 class="sensei-name">Phạm Bảo</h2>
+                <div class="sensei-role">Fullstack Developer</div>
+                
+                <div style="font-size: 14px; color: #666; margin-bottom: 20px; font-style: italic;">
+                    "Code không có bug, chỉ có tính năng ẩn."
+                </div>
+
+                <div style="border-top: 1px dashed #ddd; margin: 20px 0;"></div>
+
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <div class="stat-label">Affiliation</div>
+                        <div class="stat-value">Schale</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">Role</div>
+                        <div class="stat-value">Advisor</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">Weapon</div>
+                        <div class="stat-value">Keyboard</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">Mood</div>
+                        <div class="stat-value">Coffee</div>
+                    </div>
+                </div>
+
+                <!-- Radar Chart (Canvas) -->
+                <div style="margin-top: 30px; position: relative; height: 220px; width: 100%; display: flex; justify-content: center; align-items: center;">
+                    <canvas id="radarChart" width="220" height="220"></canvas>
+                </div>
+            </div>
+
+            <!-- Contact Info -->
+            <div class="id-card animate-up delay-2" style="margin-top: 20px; padding: 20px;">
+                <h3 style="font-size: 16px; margin-bottom: 15px; color: var(--ba-dark);">LIÊN HỆ</h3>
+                <div style="display: flex; gap: 10px; justify-content: center;">
+                    <a href="https://www.facebook.com/pham.bao.213966/" target="_blank" style="width: 40px; height: 40px; background: #1877F2; color: white; border-radius: 10px; display: flex; align-items: center; justify-content: center; text-decoration: none;">
+                        <i class="fab fa-facebook-f"></i>
+                    </a>
+                    <a href="#" style="width: 40px; height: 40px; background: #333; color: white; border-radius: 10px; display: flex; align-items: center; justify-content: center; text-decoration: none;">
+                        <i class="fab fa-github"></i>
+                    </a>
+                    <a href="#" style="width: 40px; height: 40px; background: #EA4335; color: white; border-radius: 10px; display: flex; align-items: center; justify-content: center; text-decoration: none;">
+                        <i class="fas fa-envelope"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Details -->
+        <div class="content-section">
+            
+            <!-- Arona Intro -->
+            <div class="momotalk-box animate-up delay-1">
+                <div class="arona-avatar"><i class="fas fa-robot"></i></div>
+                <div class="dialogue">
+                    <div class="dialogue-name">Arona</div>
+                    <div class="dialogue-text">
+                        "Chào Sensei! Arona đã cập nhật hồ sơ của thầy vào cơ sở dữ liệu Schale rồi ạ. <br>
+                        Thầy là một lập trình viên đầy nhiệt huyết, chuyên tạo ra những website 'xịn xò' và giao diện đẹp mắt. Đừng quên uống nước và nghỉ ngơi đầy đủ nhé!"
+                    </div>
+                </div>
+            </div>
+
+            <!-- Skills -->
+            <div class="animate-up delay-2">
+                <div class="section-title"><i class="fas fa-bolt"></i> KỸ NĂNG TÁC CHIẾN (SKILLS)</div>
+                
+                <div class="skill-card" style="border-left: 4px solid var(--ba-blue);">
+                    <div class="skill-type type-ex">EX SKILL</div>
+                    <div class="skill-name">Web Development Mastery</div>
+                    <div class="skill-desc">Xây dựng website fullstack với hiệu suất cao và giao diện đẹp.</div>
+                    <div class="progress-bg"><div class="progress-fill" style="width: 90%;"></div></div>
+                    <div style="margin-top: 5px; font-size: 12px; font-weight: 700; color: var(--ba-blue);">HTML • CSS • JavaScript • React</div>
+                </div>
+
+                <div class="skill-card" style="border-left: 4px solid #FFB74D;">
+                    <div class="skill-type type-normal">NORMAL</div>
+                    <div class="skill-name">Creative UI/UX Design</div>
+                    <div class="skill-desc">Thiết kế giao diện người dùng trực quan và thu hút.</div>
+                    <div class="progress-bg"><div class="progress-fill" style="width: 75%; background: #FFB74D;"></div></div>
+                </div>
+
+                <div class="skill-card" style="border-left: 4px solid #95A5A6;">
+                    <div class="skill-type type-passive">PASSIVE</div>
+                    <div class="skill-name">Bug Hunter</div>
+                    <div class="skill-desc">Tăng khả năng tìm và diệt lỗi (Debug) lên 50% khi uống cà phê.</div>
+                    <div class="progress-bg"><div class="progress-fill" style="width: 100%; background: #95A5A6;"></div></div>
+                </div>
+            </div>
+
+            <!-- Experience / Timeline -->
+            <div class="animate-up delay-3">
+                <div class="section-title"><i class="fas fa-history"></i> NHẬT KÝ NHIỆM VỤ (HISTORY)</div>
+                
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <span class="time-badge">2023 - Nay</span>
+                        <h4 style="margin: 5px 0;">Freelance Developer</h4>
+                        <p style="font-size: 13px; color: #666;">Thực hiện các dự án website cá nhân, portfolio và landing page cho khách hàng.</p>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <span class="time-badge">2021 - 2023</span>
+                        <h4 style="margin: 5px 0;">Học Tập & Rèn Luyện</h4>
+                        <p style="font-size: 13px; color: #666;">Nghiên cứu sâu về Front-end, UI/UX và các công nghệ web hiện đại.</p>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <span class="time-badge">Khởi đầu</span>
+                        <h4 style="margin: 5px 0;">Gia nhập Kivotos</h4>
+                        <p style="font-size: 13px; color: #666;">Bắt đầu hành trình trở thành Sensei (Developer) và khám phá thế giới công nghệ.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Projects Gallery -->
+            <div class="animate-up delay-3">
+                <div class="section-title"><i class="fas fa-folder-open"></i> DỰ ÁN NỔI BẬT</div>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+                    <div style="background: white; border-radius: 10px; overflow: hidden; box-shadow: 0 3px 10px rgba(0,0,0,0.05);">
+                        <div style="height: 120px; background: #eee; display: flex; align-items: center; justify-content: center; color: #aaa;">
+                            <i class="fas fa-image fa-2x"></i>
+                        </div>
+                        <div style="padding: 15px;">
+                            <h4 style="font-size: 14px; margin-bottom: 5px;">Music Player</h4>
+                            <p style="font-size: 12px; color: #999;">Trình phát nhạc phong cách Blue Archive.</p>
+                        </div>
+                    </div>
+                    <div style="background: white; border-radius: 10px; overflow: hidden; box-shadow: 0 3px 10px rgba(0,0,0,0.05);">
+                        <div style="height: 120px; background: #eee; display: flex; align-items: center; justify-content: center; color: #aaa;">
+                            <i class="fas fa-image fa-2x"></i>
+                        </div>
+                        <div style="padding: 15px;">
+                            <h4 style="font-size: 14px; margin-bottom: 5px;">Portfolio Policy</h4>
+                            <p style="font-size: 12px; color: #999;">Trang chính sách giao diện Arona/Plana.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // Loading Effect
+        window.addEventListener('load', () => {
+            const bar = document.getElementById('load-bar');
+            const loader = document.getElementById('loader');
+            
+            let width = 0;
+            const interval = setInterval(() => {
+                width += Math.random() * 15;
+                if(width > 100) width = 100;
+                bar.style.width = width + '%';
+                
+                if(width === 100) {
+                    clearInterval(interval);
+                    setTimeout(() => {
+                        loader.style.opacity = '0';
+                        setTimeout(() => loader.style.display = 'none', 500);
+                    }, 300);
+                }
+            }, 100);
+        });
+
+        // Parallax Effect for Halos
+        document.addEventListener('mousemove', (e) => {
+            const halos = document.querySelectorAll('.halo');
+            const x = (window.innerWidth - e.pageX) / 50;
+            const y = (window.innerHeight - e.pageY) / 50;
+            
+            halos.forEach((halo, index) => {
+                const speed = (index + 1) * 0.5;
+                halo.style.transform = `translate(${x * speed}px, ${y * speed}px)`;
+            });
+        });
+
+        // Radar Chart Drawing
+        window.addEventListener('load', () => {
+            const canvas = document.getElementById('radarChart');
+            const ctx = canvas.getContext('2d');
+            const width = canvas.width;
+            const height = canvas.height;
+            const centerX = width / 2;
+            const centerY = height / 2;
+            const radius = 80;
+            const stats = [90, 75, 85, 60, 95, 80]; // Dev, Design, Game, Music, Debug, Coffee
+            const labels = ["DEV", "DESIGN", "GAME", "MUSIC", "DEBUG", "COFFEE"];
+            const total = stats.length;
+            const angleStep = (Math.PI * 2) / total;
+
+            // Draw Background Grid
+            ctx.strokeStyle = '#e0e0e0';
+            ctx.lineWidth = 1;
+            for (let r = 20; r <= radius; r += 20) {
+                ctx.beginPath();
+                for (let i = 0; i <= total; i++) {
+                    const angle = i * angleStep - Math.PI / 2;
+                    const x = centerX + Math.cos(angle) * r;
+                    const y = centerY + Math.sin(angle) * r;
+                    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+                }
+                ctx.stroke();
+            }
+
+            // Draw Data Shape
+            ctx.fillStyle = 'rgba(0, 174, 239, 0.4)';
+            ctx.strokeStyle = '#00AEEF';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            for (let i = 0; i <= total; i++) {
+                const val = stats[i % total];
+                const angle = i * angleStep - Math.PI / 2;
+                const r = (val / 100) * radius;
+                const x = centerX + Math.cos(angle) * r;
+                const y = centerY + Math.sin(angle) * r;
+                if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+                
+                // Draw Labels
+                if (i < total) {
+                    const labelR = radius + 15;
+                    const lx = centerX + Math.cos(angle) * labelR;
+                    const ly = centerY + Math.sin(angle) * labelR;
+                    ctx.font = 'bold 10px Nunito';
+                    ctx.fillStyle = '#2B3A42';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(labels[i], lx, ly);
+                }
+            }
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+        });
+    </script>
+</body>
+</html>

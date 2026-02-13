@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chính Sách Portfolio - Blue Archive Style</title>
+    <style>
+        /* --- CẤU HÌNH MÀU SẮC VÀ FONT (ARONA THEME) --- */
+        :root {
+            --arona-blue: #00AEEF;
+            --arona-light: #E0F7FF;
+            --arona-dark: #0077A3;
+            --plana-red: #FF4D4D; /* Dùng cho điểm nhấn hoặc cảnh báo */
+            --text-color: #2C3E50;
+            --white: #FFFFFF;
+            --glass-bg: rgba(255, 255, 255, 0.92);
+            --tech-font: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            --bg-pattern-color: #f0f9ff;
+            --border-color: rgba(255, 255, 255, 0.8);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--tech-font);
+            background-color: var(--arona-light);
+            background-image: 
+                linear-gradient(45deg, var(--bg-pattern-color) 25%, transparent 25%, transparent 75%, var(--bg-pattern-color) 75%, var(--bg-pattern-color)),
+                linear-gradient(45deg, var(--bg-pattern-color) 25%, transparent 25%, transparent 75%, var(--bg-pattern-color) 75%, var(--bg-pattern-color));
+            background-size: 40px 40px;
+            background-position: 0 0, 20px 20px;
+            color: var(--text-color);
+            overflow-x: hidden;
+            line-height: 1.6;
+            cursor: url('data:image/svg+xml;utf8,<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5.5 3.5L11.5 19.5L14.5 12.5L21.5 9.5L5.5 3.5Z" fill="%2300AEEF" stroke="white" stroke-width="2"/></svg>'), auto;
+        }
+
+        a, button, .collapsible, .stamp-area, .qa-btn {
+            cursor: url('data:image/svg+xml;utf8,<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5.5 3.5L11.5 19.5L14.5 12.5L21.5 9.5L5.5 3.5Z" fill="%23FF4D4D" stroke="white" stroke-width="2"/></svg>'), pointer;
+        }
+
+        /* --- CUSTOM SCROLLBAR --- */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(0,0,0,0.05);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--arona-blue);
+            border-radius: 4px;
+        }
+
+        /* --- PLANA THEME (DARK MODE) --- */
+        [data-theme="plana"] {
+            --arona-blue: #A46CFF; /* Purple Accent (Màu tím Plana) */
+            --arona-light: #151520; /* Dark Purple/Black Background */
+            --arona-dark: #E0B0FF; /* Light Purple for Text */
+            --text-color: #E0E0E0;
+            --white: #252530; /* Card Background */
+            --glass-bg: rgba(30, 30, 40, 0.95);
+            --bg-pattern-color: #0a0a10;
+            --plana-red: #FF4D4D; 
+            --border-color: rgba(164, 108, 255, 0.5);
+        }
+
+        /* --- TRANG TRÍ NỀN (BACKGROUND DECO) --- */
+        .bg-decoration {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .halo-ring {
+            position: absolute;
+            border: 2px solid var(--arona-blue);
+            border-radius: 50%;
+            opacity: 0.1;
+        }
+
+        /* Floating Particles */
+        .particle {
+            position: absolute;
+            background: var(--arona-blue);
+            width: 10px;
+            height: 10px;
+            opacity: 0.2;
+            transform: rotate(45deg);
+            animation: float-particle 10s infinite linear;
+        }
+
+        @keyframes float-particle {
+            0% { transform: translateY(100vh) rotate(45deg); opacity: 0; }
+            20% { opacity: 0.3; }
+            80% { opacity: 0.3; }
+            100% { transform: translateY(-100px) rotate(225deg); opacity: 0; }
+        }
+
+        [data-theme="plana"] .halo-ring {
+            border-color: var(--arona-blue);
+        }
+
+        /* --- KHUNG CHÍNH (MAIN CONTAINER) --- */
+        .main-interface {
+            max-width: 1600px;
+            margin: 40px auto;
+            background: var(--glass-bg);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 174, 239, 0.15);
+            border: 1px solid var(--border-color);
+            position: relative;
+            overflow: hidden;
+            padding-bottom: 60px;
+        }
+
+        /* Thanh trang trí trên cùng (Top Bar) */
+        .top-bar {
+            background: var(--arona-blue);
+            height: 10px;
+            width: 100%;
+            position: relative;
+        }
+        .top-bar::after {
+            content: '';
+            position: absolute;
+            right: 20px;
+            top: 0;
+            width: 100px;
+            height: 10px;
+            background: var(--white);
+            transform: skewX(-45deg);
+        }
+
+        /* Theme Toggle Button */
+        .theme-toggle {
+            position: absolute;
+            top: 10px;
+            right: 20px;
+            background: var(--white);
+            border: 1px solid var(--arona-blue);
+            color: var(--arona-blue);
+            padding: 5px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.8rem;
+            z-index: 100;
+        }
+
+        /* System Clock */
+        .system-clock {
+            position: absolute;
+            top: 10px;
+            left: 20px;
+            font-family: 'Courier New', monospace;
+            color: var(--arona-blue);
+            background: var(--white);
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            border: 1px solid var(--arona-blue);
+            z-index: 100;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        /* --- HEADER --- */
+        header {
+            padding: 40px;
+            text-align: center;
+            position: relative;
+            border-bottom: 2px dashed var(--arona-blue);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            color: var(--arona-dark);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 0px rgba(0,0,0,0.1);
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: var(--arona-blue);
+            font-weight: bold;
+            background: #fff;
+            padding: 5px 15px;
+            border-radius: 20px;
+            display: inline-block;
+            border: 1px solid var(--arona-blue);
+        }
+
+        /* --- NỘI DUNG (CONTENT SECTIONS) --- */
+        .content-area {
+            padding: 40px;
+            position: relative;
+            z-index: 2;
+        }
+
+        section {
+            margin-bottom: 40px;
+            position: relative;
+        }
+
+        h2 {
+            font-size: 1.5rem;
+            color: var(--arona-dark);
+            border-left: 5px solid var(--arona-blue);
+            padding-left: 15px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            cursor: pointer; /* Accordion trigger */
+            transition: all 0.3s ease;
+        }
+
+        h2::after {
+            content: '';
+            flex-grow: 1;
+            height: 1px;
+            background: linear-gradient(to right, var(--arona-blue), transparent);
+            margin-left: 15px;
+            transition: transform 0.3s;
+        }
+
+        /* Accordion Arrow */
+        h2::before {
+            content: '▼';
+            font-size: 0.8em;
+            margin-right: 10px;
+            transition: transform 0.3s;
+            color: var(--arona-blue);
+        }
+        h2.active::before {
+            transform: rotate(-180deg);
+        }
+
+        .section-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease-out, opacity 0.4s ease-out;
+            opacity: 0;
+        }
+
+        p, li {
+            margin-bottom: 15px;
+            text-align: justify;
+        }
+
+        ul {
+            list-style: none;
+            padding-left: 20px;
+        }
+
+        ul li::before {
+            content: '◆';
+            color: var(--arona-blue);
+            font-size: 0.8em;
+            margin-right: 10px;
+        }
+
+        /* --- HỘP THÔNG TIN (INFO BOXES) --- */
+        .info-box {
+            background: rgba(0, 174, 239, 0.05);
+            border: 1px solid var(--arona-blue);
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            position: relative;
+        }
+
+        .info-box.warning {
+            background: rgba(255, 77, 77, 0.05);
+            border-color: var(--plana-red);
+        }
+        .info-box.warning h3 { color: var(--plana-red); }
+
+        /* --- PHẦN XÁC NHẬN (CONFIRMATION) --- */
+        .confirmation-section {
+            background: var(--white);
+            border: 2px solid var(--arona-blue);
+            padding: 30px;
+            border-radius: 10px;
+            text-align: center;
+            margin-top: 50px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stamp-area {
+            margin-top: 20px;
+            display: inline-block;
+            padding: 15px 40px;
+            background: var(--arona-blue);
+            color: white;
+            font-weight: bold;
+            font-size: 1.2rem;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(0, 174, 239, 0.4);
+            text-decoration: none;
+        }
+
+        .stamp-area:hover {
+            background: var(--arona-dark);
+            transform: translateY(-2px);
+        }
+
+        /* --- HIỆU ỨNG CON DẤU (STAMP EFFECT) --- */
+        .stamp {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            width: 300px;
+            height: 300px;
+            background-image: url('https://i.imgur.com/lh90ZV3.png'); /* Thay bằng link ảnh con dấu của bạn */
+            background-size: contain;
+            background-repeat: no-repeat;
+            opacity: 0.8;
+            z-index: 1000;
+            transition: transform 0.4s ease-in-out;
+            pointer-events: none;
+        }
+
+        .stamp.active {
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        /* --- ARONA Q&A SECTION --- */
+        .arona-qa-container {
+            background: #fff;
+            border: 2px solid var(--arona-blue);
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 40px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .arona-dialogue-box {
+            background: var(--arona-light);
+            border: 1px solid var(--arona-blue);
+            border-radius: 15px;
+            padding: 20px;
+            position: relative;
+            min-height: 100px;
+            display: flex;
+            align-items: center;
+        }
+
+        .arona-dialogue-box::before {
+            content: 'ARONA (AI)';
+            position: absolute;
+            top: -12px;
+            left: 20px;
+            background: var(--arona-blue);
+            color: white;
+            padding: 2px 10px;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        [data-theme="plana"] .arona-dialogue-box::before {
+            content: 'PLANA (AI)';
+        }
+
+        .qa-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 10px;
+        }
+
+        .qa-btn {
+            background: white;
+            border: 1px solid var(--arona-blue);
+            color: var(--arona-dark);
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: left;
+            font-size: 0.95rem;
+        }
+
+        .qa-btn:hover {
+            background: var(--arona-light);
+            transform: translateX(5px);
+        }
+
+        .qa-btn:active {
+            background: var(--arona-blue);
+            color: white;
+        }
+
+        /* --- SIDEBAR (THANH BÊN TRÁI) --- */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 80px;
+            background: var(--white);
+            border-right: 1px solid var(--arona-blue);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 100px; /* Tránh đè lên header nếu cần */
+            z-index: 900;
+            transition: all 0.3s;
+            box-shadow: 2px 0 15px rgba(0,0,0,0.05);
+            overflow-y: auto; /* Cho phép cuộn nếu nhiều icon */
+            scrollbar-width: none;
+        }
+
+        .sidebar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .sidebar-btn {
+            width: 50px;
+            height: 50px;
+            margin-bottom: 20px;
+            border-radius: 15px;
+            background: var(--arona-light);
+            color: var(--arona-blue);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 1px solid transparent;
+            position: relative;
+        }
+
+        .sidebar-btn:hover {
+            background: var(--arona-blue);
+            color: white;
+            transform: scale(1.15);
+            box-shadow: 0 5px 15px rgba(0, 174, 239, 0.4);
+            z-index: 910;
+        }
+
+        .sidebar-btn svg {
+            width: 24px;
+            height: 24px;
+            fill: currentColor;
+        }
+
+        /* --- CLICK RIPPLE EFFECT --- */
+        .ripple {
+            position: absolute;
+            border: 2px solid var(--arona-blue);
+            border-radius: 50%;
+            width: 10px;
+            height: 10px;
+            pointer-events: none;
+            animation: ripple-anim 0.6s linear forwards;
+            z-index: 9999;
+            opacity: 0.8;
+        }
+        @keyframes ripple-anim {
+            0% { transform: scale(1); opacity: 0.8; }
+            100% { transform: scale(5); opacity: 0; }
+        }
+
+
+        /* --- LOADING SCREEN --- */
+        #loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--arona-light);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.5s ease-out, visibility 0.5s;
+        }
+
+        .loading-logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--arona-blue);
+            margin-bottom: 20px;
+            letter-spacing: 3px;
+            animation: pulse 1s infinite alternate;
+        }
+
+        .loading-bar-bg {
+            width: 250px;
+            height: 4px;
+            background: rgba(0,0,0,0.1);
+            border-radius: 2px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .loading-bar {
+            width: 0%;
+            height: 100%;
+            background: var(--arona-blue);
+            transition: width 0.2s;
+        }
+
+        @keyframes pulse {
+            from { opacity: 0.6; }
+            to { opacity: 1; }
+        }
+
+        /* --- FOOTER --- */
+        footer {
+            text-align: center;
+            font-size: 0.9rem;
+            color: #888;
+            margin-top: 50px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+
+        /* --- ANIMATIONS --- */
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+            100% { transform: translateY(0px); }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 60px;
+                padding-top: 80px;
+            }
+            .sidebar-btn {
+                width: 40px;
+                height: 40px;
+            }
+            .main-interface { 
+                margin-left: 70px; 
+                width: calc(100% - 80px); 
+            }
+        }
+
+
+
+
+    </style>
+</head>
+<body>
+
+    <!-- MÀN HÌNH LOADING -->
+    <div id="loading-screen">
+        <div class="loading-logo">CONNECTING TO SCHALE...</div>
+        <div class="loading-bar-bg">
+            <div class="loading-bar" id="progress-bar"></div>
+        </div>
+        <div style="margin-top: 10px; font-size: 0.8rem; color: var(--arona-dark); font-family: monospace;">INITIALIZING...</div>
+    </div>
+
+    <!-- Nền trang trí -->
+    <div class="bg-decoration">
+        <div class="halo-ring" style="top: -100px; left: -100px; width: 400px; height: 400px;"></div>
+        <div class="halo-ring" style="bottom: 10%; right: -50px; width: 200px; height: 200px; border-color: var(--plana-red);"></div>
+        <!-- Particles -->
+        <div class="particle" style="left: 10%; animation-duration: 8s; width: 15px; height: 15px;"></div>
+        <div class="particle" style="left: 30%; animation-duration: 12s;"></div>
+        <div class="particle" style="left: 70%; animation-duration: 10s; width: 8px; height: 8px;"></div>
+        <div class="particle" style="left: 90%; animation-duration: 15s;"></div>
+        <div class="particle" style="left: 50%; animation-duration: 18s; width: 12px; height: 12px;"></div>
+    </div>
+
+    <!-- SIDEBAR NAVIGATION -->
+    <div class="sidebar">
+        <div class="sidebar-btn" onclick="window.location.href='index.html'" title="Trang Chủ">
+            <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+        </div>
+        <div class="sidebar-btn" onclick="window.location.href='about_me.html'" title="Hồ Sơ Sensei">
+            <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+        </div>
+        <div class="sidebar-btn" onclick="document.getElementById('sec-policy').scrollIntoView({behavior: 'smooth'})" title="Chính Sách">
+            <svg viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>
+        </div>
+        <div class="sidebar-btn" onclick="document.getElementById('sec-qa').scrollIntoView({behavior: 'smooth'})" title="Hỏi Đáp Arona">
+            <svg viewBox="0 0 24 24"><path d="M11 18h2v-2h-2v2zm1-16C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm0-14c-2.21 0-4 1.79-4 4h2c0-1.1.9-2 2-2s2 .9 2 2c0 2-3 1.75-3 5h2c0-2.25 3-2.5 3-5 0-2.21-1.79-4-4-4z"/></svg>
+        </div>
+        <div class="sidebar-btn" onclick="document.getElementById('sec-changelog').scrollIntoView({behavior: 'smooth'})" title="Nhật Ký Cập Nhật">
+            <svg viewBox="0 0 24 24"><path d="M13 3c-4.97 0-9 4.03-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42C8.27 19.99 10.51 21 13 21c4.97 0 9-4.03 9-9s-4.03-9-9-9zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/></svg>
+        </div>
+        <div class="sidebar-btn" onclick="document.getElementById('sec-contact').scrollIntoView({behavior: 'smooth'})" title="Liên Hệ">
+            <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+        </div>
+        <div class="sidebar-btn" onclick="document.getElementById('sec-credits').scrollIntoView({behavior: 'smooth'})" title="Nguồn Tài Nguyên">
+            <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+        </div>
+        <div class="sidebar-btn" onclick="document.getElementById('sec-donate').scrollIntoView({behavior: 'smooth'})" title="Ủng Hộ">
+            <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+        </div>
+        <div class="sidebar-btn" onclick="toggleTheme()" title="Đổi Giao Diện">
+            <svg viewBox="0 0 24 24"><path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9c0-.46-.04-.92-.1-1.36-.98 1.37-2.58 2.26-4.4 2.26-2.98 0-5.4-2.42-5.4-5.4 0-1.81.89-3.42 2.26-4.4-.44-.06-.9-.1-1.36-.1z"/></svg>
+        </div>
+    </div>
+
+    <!-- Giao diện chính -->
+    <div class="main-interface" style="margin-left: 100px; margin-right: 20px; width: auto; max-width: 1600px;">
+        <div class="top-bar"></div>
+
+        <header>
+            <h1>HỒ SƠ CHÍNH SÁCH</h1>
+            <div class="subtitle">SYSTEM: SCHALE // DATABASE ACCESS</div>
+            <div class="system-clock" id="clock">00:00:00</div>
+            <button class="theme-toggle" onclick="toggleTheme()">SWITCH OS: ARONA</button>
+        </header>
+
+        <div class="content-area">
+            
+            <!-- Phần 1: Lời chào -->
+            <section>
+                <h2 class="collapsible active">01. Lời Chào Từ Hệ Thống Schale</h2>
+                <div class="section-content" style="max-height: 1000px; opacity: 1;">
+                    <p><strong>"A-ro-na, Arona~! Kết nối ổn định. Xin chào mừng Sensei đã quay trở lại với văn phòng Schale!"</strong></p>
+                    <p>Em biết dạo này Sensei rất bận rộn với hàng núi công việc tại Kivotos, từ việc giải quyết rắc rối của các học sinh cho đến những cuộc họp bất tận. Sensei đã vất vả nhiều rồi ạ! *xoa xoa* Em luôn ở đây để chia sẻ gánh nặng đó với thầy.</p>
+                    <p>Hôm nay, em xin phép được trình bày một tài liệu quan trọng, đó là <strong>"Hồ Sơ Chính Sách"</strong> của hệ thống này. Nó giống như bản hướng dẫn nhiệm vụ vậy, giúp chúng ta hiểu rõ hơn về cách thức hoạt động, quyền lợi và trách nhiệm khi sử dụng các tài nguyên tại đây. Việc này nhằm đảm bảo mọi thứ diễn ra suôn sẻ và minh bạch nhất, để Sensei có thể yên tâm tập trung vào công việc chỉ huy tuyệt vời của mình.</p>
+                    <p>Thầy hãy dành chút thời gian quý báu để xem qua nhé. Em đã cố gắng sắp xếp mọi thứ thật gọn gàng, chi tiết và dễ hiểu nhất có thể rồi đó! Nếu có chỗ nào chưa rõ, thầy cứ hỏi em nha. Arona sẽ luôn ở bên cạnh hỗ trợ Sensei hết mình! Nào, chúng ta cùng bắt đầu nhé?</p>
+                </div>
+            </section>
+
+            <!-- Phần 2: Giới thiệu -->
+            <section>
+                <h2 class="collapsible">02. Tổng Quan & Phạm Vi Áp Dụng</h2>
+                <div class="section-content">
+                    <p>Tài liệu này đóng vai trò là thỏa thuận pháp lý ràng buộc giữa chủ sở hữu Portfolio ("Tôi", "Tác giả") và người truy cập ("Bạn", "Sensei"). Thỏa thuận này áp dụng cho toàn bộ nội dung, chức năng và dịch vụ được cung cấp thông qua Portfolio này.</p>
+                    <p>Việc truy cập, xem hoặc sử dụng bất kỳ tài nguyên nào trong hệ thống này đồng nghĩa với việc bạn chấp nhận vô điều kiện các điều khoản được liệt kê dưới đây. Nếu không đồng ý, vui lòng ngắt kết nối khỏi hệ thống Schale ngay lập tức.</p>
+                </div>
+            </section>
+
+            <!-- Phần 3: Bản quyền -->
+            <section>
+                <h2 class="collapsible">03. Quyền Sở Hữu Trí Tuệ (Intellectual Property)</h2>
+                <div class="section-content">
+                    <p>Mọi nội dung hiển thị trên Portfolio này được bảo vệ bởi luật sở hữu trí tuệ và các công ước quốc tế.</p>
+                    <div class="info-box">
+                        <h3>3.1. Quyền Tác Giả</h3>
+                        <ul>
+                            <li><strong>Tài sản cá nhân:</strong> Toàn bộ mã nguồn, thiết kế giao diện, bài viết, và các tác phẩm nghệ thuật gốc (Original Art) do tôi tạo ra đều thuộc quyền sở hữu độc quyền của tôi.</li>
+                            <li><strong>Tài sản bên thứ ba:</strong> Các hình ảnh, biểu tượng, âm thanh liên quan đến "Blue Archive" thuộc bản quyền của Nexon Games, Yostar, và NAT Games. Việc sử dụng chúng tại đây tuân theo chính sách "Fan Content" và mục đích phi thương mại (Fair Use).</li>
+                            <li><strong>Tác phẩm phái sinh (Derivative Works):</strong> Bạn không được phép tạo ra các tác phẩm phái sinh từ tài sản cá nhân của tôi cho mục đích thương mại mà không có sự cho phép rõ ràng.</li>
+                        </ul>
+                    </div>
+                    <div class="info-box warning">
+                        <h3>3.2. Hành Vi Nghiêm Cấm</h3>
+                        <ul>
+                            <li>Sao chép, tái bản, hoặc phân phối lại nội dung nhằm mục đích thương mại mà không có sự cho phép bằng văn bản (Written Consent).</li>
+                            <li>Sử dụng các tác phẩm nghệ thuật của tôi để huấn luyện mô hình AI (Trí tuệ nhân tạo) hoặc cho bất kỳ mục đích học máy nào.</li>
+                            <li>Mạo danh tác giả, xóa bỏ hoặc làm mờ chữ ký/watermark trên các tác phẩm.</li>
+                            <li>Thực hiện dịch ngược (reverse-engineer), biên dịch ngược (decompile) hoặc cố gắng trích xuất mã nguồn của trang web.</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Phần 4: Điều Khoản Sử Dụng -->
+            <section>
+                <h2 class="collapsible">04. Điều Khoản Sử Dụng (Terms of Use)</h2>
+                <div class="section-content">
+                    <p>Bạn được cấp quyền truy cập hạn chế, không độc quyền, không thể chuyển nhượng để xem và tương tác với Portfolio này cho mục đích cá nhân, phi thương mại.</p>
+                    <ul>
+                        <li><strong>Sử dụng cá nhân:</strong> Bạn được phép tải về hoặc lưu trữ nội dung cho mục đích tham khảo cá nhân, học tập.</li>
+                        <li><strong>Chia sẻ:</strong> Khuyến khích chia sẻ liên kết (Link) đến Portfolio. Khi trích dẫn nội dung, bắt buộc phải ghi rõ nguồn (Credit) và dẫn link gốc đang hoạt động.</li>
+                        <li><strong>Bảo mật hệ thống:</strong> Nghiêm cấm mọi hành vi tấn công, khai thác lỗ hổng bảo mật, hoặc gây gián đoạn hoạt động của trang web này (DDoS, Injection, v.v.).</li>
+                        <li><strong>Chấm dứt quyền truy cập:</strong> Tôi có quyền chấm dứt hoặc đình chỉ quyền truy cập của bạn vào Portfolio này ngay lập tức, không cần thông báo trước, nếu bạn vi phạm bất kỳ điều khoản nào trong thỏa thuận này.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- Phần 4: Chính Sách Hợp Tác -->
+            <section>
+                <h2 class="collapsible">05. Chính Sách Hợp Tác & Commission</h2>
+                <div class="section-content">
+                    <p>Quy trình làm việc chuyên nghiệp được thiết lập để đảm bảo quyền lợi và sự minh bạch cho cả hai bên (Client & Artist/Developer).</p>
+                    
+                    <div class="info-box">
+                        <h3>5.1. Quy Trình Làm Việc (Workflow)</h3>
+                        <ol style="padding-left: 20px; line-height: 1.8;">
+                            <li><strong>Tiếp nhận yêu cầu:</strong> Gửi mô tả chi tiết (brief), ý tưởng, và các tài liệu tham khảo qua kênh liên lạc chính thức (Email). Tôi sẽ phản hồi trong vòng 24-48h.</li>
+                            <li><strong>Thỏa thuận & Báo giá:</strong> Thống nhất về phạm vi công việc, số lần chỉnh sửa, thời gian hoàn thành (Deadline) và chi phí.</li>
+                            <li><strong>Đặt cọc (Deposit):</strong> Thanh toán trước 50% giá trị hợp đồng để xác nhận và bắt đầu dự án. Khoản này không hoàn lại nếu khách hàng hủy ngang sau khi công việc đã bắt đầu.</li>
+                            <li><strong>Phác thảo & Duyệt (Sketch/Draft):</strong> Khách hàng được quyền yêu cầu chỉnh sửa lớn (về bố cục, ý tưởng) tối đa 02 lần ở giai đoạn này.</li>
+                            <li><strong>Hoàn thiện & Chỉnh sửa nhỏ:</strong> Sau khi phác thảo được duyệt, tôi sẽ tiến hành hoàn thiện. Khách hàng có thể yêu cầu chỉnh sửa nhỏ (về màu sắc, chi tiết không đáng kể) tối đa 01 lần.</li>
+                            <li><strong>Bàn giao & Thanh toán:</strong> Thanh toán 50% còn lại để nhận sản phẩm cuối cùng không có watermark, ở định dạng đã thỏa thuận (ví dụ: .PNG, .JPG, .PSD).</li>
+                        </ol>
+                    </div>
+
+                    <div class="info-box warning">
+                        <h3>5.2. Từ Chối Phục Vụ</h3>
+                        <p>Tôi có toàn quyền từ chối các yêu cầu có nội dung:</p>
+                        <ul>
+                            <li>Kích động thù địch, phân biệt chủng tộc, tôn giáo, giới tính.</li>
+                            <li>Nội dung chính trị nhạy cảm hoặc vi phạm pháp luật sở tại.</li>
+                            <li>Bắt chước phong cách của một nghệ sĩ khác một cách có chủ đích.</li>
+                            <li>Nội dung NSFW (Not Safe For Work) nếu không có thỏa thuận rõ ràng từ đầu.</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Phần 5: Miễn Trừ Trách Nhiệm -->
+            <section>
+                <h2 class="collapsible">06. Miễn Trừ Trách Nhiệm (Disclaimer)</h2>
+                <div class="section-content">
+                    <p>Thông tin trên Portfolio này được cung cấp "nguyên trạng" (As-is) và "khi có sẵn" (As-available) mà không có bất kỳ sự bảo đảm nào.</p>
+                    <ul>
+                        <li>Tôi không chịu trách nhiệm về bất kỳ thiệt hại trực tiếp, gián tiếp, ngẫu nhiên hoặc do hậu quả nào phát sinh từ việc sử dụng hoặc không thể sử dụng thông tin, mã nguồn tại đây.</li>
+                        <li>Tôi không đảm bảo rằng trang web sẽ hoạt động không bị gián đoạn, không có lỗi, hoặc hoàn toàn an toàn. Bạn tự chịu rủi ro khi truy cập.</li>
+                        <li>Tôi không chịu trách nhiệm về nội dung của các trang web bên thứ ba được liên kết từ Portfolio này. Việc truy cập các liên kết đó là quyết định của bạn.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- Phần 6: Bảo Mật Thông Tin -->
+            <section>
+                <h2 class="collapsible">07. Bảo Mật Thông Tin (Privacy)</h2>
+                <div class="section-content">
+                    <p>Hệ thống cam kết bảo vệ thông tin cá nhân của đối tác và người truy cập. Việc thu thập và sử dụng dữ liệu tuân thủ các nguyên tắc sau:</p>
+                    <ul>
+                        <li><strong>Thu thập dữ liệu:</strong> Tôi chỉ thu thập thông tin cá nhân (như email, tên) khi bạn tự nguyện cung cấp cho mục đích liên lạc hoặc hợp tác.</li>
+                        <li><strong>Bảo mật trao đổi:</strong> Mọi thông tin trao đổi trong quá trình hợp tác (Email, File dự án, thông tin thanh toán) đều được coi là thông tin mật và được bảo vệ.</li>
+                        <li><strong>Không chia sẻ:</strong> Tôi không chia sẻ, bán hoặc tiết lộ thông tin của bạn cho bên thứ ba, trừ khi có yêu cầu từ cơ quan pháp luật có thẩm quyền.</li>
+                        <li><strong>Cookies:</strong> Trang web này có thể sử dụng cookies để cải thiện trải nghiệm người dùng (ví dụ: lưu trạng thái xác nhận). Chúng tôi không sử dụng cookies để theo dõi cho mục đích quảng cáo.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- Phần 7: Hỏi Đáp Với Arona -->
+            <section>
+                <h2 class="collapsible active" id="sec-qa">08. Góc Giải Đáp Của Arona (Q&A)</h2>
+                <div class="section-content" style="max-height: 1000px; opacity: 1;">
+                    <p>Sensei có thắc mắc gì về các điều khoản trên không ạ? Hãy chọn câu hỏi bên dưới, em sẽ giải đáp ngay!</p>
+                    
+                    <div class="arona-qa-container">
+                        <!-- Hộp thoại trả lời của Arona -->
+                        <div class="arona-dialogue-box">
+                            <p id="arona-response">"Arona đang lắng nghe đây ạ! Sensei muốn hỏi gì nào?"</p>
+                        </div>
+
+                        <!-- Danh sách câu hỏi -->
+                        <div class="qa-options">
+                            <button class="qa-btn" onclick="askArona(1)">1. Tôi có thể dùng ảnh làm Avatar không?</button>
+                            <button class="qa-btn" onclick="askArona(2)">2. Nếu tôi muốn đặt Commission thì sao?</button>
+                            <button class="qa-btn" onclick="askArona(3)">3. Tôi lỡ chia sẻ mà quên ghi nguồn?</button>
+                            <button class="qa-btn" onclick="askArona(4)">4. Arona có phải là người thật không?</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Phần 9: Nhật Ký Cập Nhật -->
+            <section id="sec-changelog">
+                <h2 class="collapsible">09. Nhật Ký Cập Nhật (Changelog)</h2>
+                <div class="section-content">
+                    <div class="info-box">
+                        <ul>
+                            <li><strong>v1.3 (Current):</strong> Thêm Sidebar điều hướng, icon hóa giao diện.</li>
+                            <li><strong>v1.2:</strong> Tích hợp giao diện Plana (Dark Mode) và hiệu ứng tương tác.</li>
+                            <li><strong>v1.1:</strong> Thêm Arona AI Q&A và hệ thống thông báo Momotalk.</li>
+                            <li><strong>v1.0:</strong> Phát hành tài liệu chính sách cơ bản.</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Phần 10: Liên Hệ -->
+            <section id="sec-contact">
+                <h2 class="collapsible">10. Liên Hệ (Contact)</h2>
+                <div class="section-content">
+                    <p>Sensei có thể liên hệ trực tiếp qua các kênh sau để được hỗ trợ nhanh nhất:</p>
+                    <div class="qa-options">
+                        <a href="https://www.facebook.com/pham.bao.213966/" target="_blank" rel="noopener noreferrer" class="qa-btn" style="text-decoration: none;">📘 Facebook: Phạm Bảo</a>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Phần 11: Nguồn Tài Nguyên -->
+            <section id="sec-credits">
+                <h2 class="collapsible">11. Nguồn Tài Nguyên (Credits)</h2>
+                <div class="section-content">
+                    <p>Cảm ơn các nguồn tài nguyên tuyệt vời đã giúp xây dựng nên Portfolio này:</p>
+                    <div class="info-box">
+                        <ul>
+                            <li><strong>Blue Archive Assets:</strong> Nexon Games / Yostar (Fan Content Policy).</li>
+                            <li><strong>Icons:</strong> Material Design Icons.</li>
+                            <li><strong>Font:</strong> Segoe UI / Tahoma.</li>
+                            <li><strong>Inspiration:</strong> Arona & Plana AI Interface.</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Phần 12: Ủng Hộ -->
+            <section id="sec-donate">
+                <h2 class="collapsible">12. Hợp Tác & Phát Triển (Support)</h2>
+                <div class="section-content">
+                    <p>Thay vì ủng hộ bằng vật chất, mình muốn tích lũy kinh nghiệm thực tế. Mình sẵn sàng làm <strong>Website hoặc các sản phẩm khác hoàn toàn MIỄN PHÍ</strong> cho các Sensei!</p>
+                    <p>Bạn có thể liên hệ với mình qua Facebook để trao đổi chi tiết nhé.</p>
+                    <div class="qa-options">
+                        <a href="https://www.facebook.com/pham.bao.213966/" target="_blank" rel="noopener noreferrer" class="qa-btn" style="text-decoration: none;">📘 Liên hệ tôi qua Facebook</a>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Phần 4: Xác nhận -->
+            <div class="confirmation-section">
+                <h2>XÁC NHẬN ĐỒNG Ý</h2>
+                <p>Bằng việc tiếp tục truy cập và sử dụng tài nguyên, bạn xác nhận đã đọc, hiểu và đồng ý với các điều khoản trên.</p>
+                <br>
+                <div style="font-family: 'Courier New', monospace; color: var(--arona-blue);">
+                    [ STATUS: AWAITING CONFIRMATION... ]
+                </div>
+                <br> 
+                <a href="#" class="stamp-area">XÁC NHẬN (CONFIRM)</a>
+            </div>
+
+        </div>
+
+        <footer>
+            &copy; 2024 My Portfolio. Theme inspired by Blue Archive.<br>
+            Designed with help from Gemini Code Assist.
+        </footer>
+    </div>
+
+    <!-- CON DẤU HIỆN RA KHI XÁC NHẬN -->
+    <div class="stamp"></div>
+
+    <script>
+        const stampButton = document.querySelector('.stamp-area');
+        const stamp = document.querySelector('.stamp');
+        const statusText = document.querySelector('.confirmation-section div');
+        const themeBtn = document.querySelector('.theme-toggle');
+
+        stampButton.addEventListener('click', function(e) {
+            e.preventDefault(); // Ngăn không cho link chuyển trang
+            
+            if (stampButton.classList.contains('disabled')) return; // Chặn click nếu đã xác nhận
+
+            stamp.classList.add('active');
+            
+            setTimeout(() => {
+                stamp.classList.remove('active');
+                
+                // Cập nhật trạng thái nút sau khi đóng dấu
+                stampButton.textContent = "ĐÃ XÁC NHẬN (ACCESS GRANTED)";
+                stampButton.classList.add('disabled');
+                stampButton.style.background = "#ccc";
+                stampButton.style.cursor = "default";
+                stampButton.style.boxShadow = "none";
+                stampButton.style.pointerEvents = "none"; // Khóa tương tác
+
+                // Cập nhật dòng trạng thái
+                statusText.textContent = "[ STATUS: CONFIRMED - WELCOME SENSEI ]";
+                statusText.style.color = "var(--arona-dark)";
+                statusText.style.fontWeight = "bold";
+                statusText.style.textShadow = "0 0 5px rgba(0, 174, 239, 0.5)";
+            }, 1200); // Ẩn sau 1.2s
+        });
+
+        // --- THEME TOGGLE (ARONA / PLANA) ---
+        function toggleTheme() {
+            const body = document.body;
+            const isPlana = body.getAttribute('data-theme') === 'plana';
+            
+            if (isPlana) {
+                body.removeAttribute('data-theme');
+                themeBtn.textContent = "SWITCH OS: ARONA";
+            } else {
+                body.setAttribute('data-theme', 'plana');
+                themeBtn.textContent = "SWITCH OS: PLANA";
+            }
+        }
+
+        // --- ARONA Q&A LOGIC ---
+        const qaData = {
+            1: "Được chứ ạ! Sensei cứ thoải mái dùng làm Avatar hoặc hình nền điện thoại nhé. Nhưng nhớ là không được dùng cho mục đích thương mại đâu đó!",
+            2: "Dạ, Sensei hãy xem lại mục **05. Chính Sách Hợp Tác** nhé. Quy trình là: Gửi yêu cầu -> Báo giá -> Đặt cọc -> Hoàn thiện. Rất đơn giản phải không ạ?",
+            3: "Ưm... Lần sau Sensei nhớ chú ý hơn nhé! Việc ghi nguồn (Credit) là cách tốt nhất để ủng hộ tác giả đó ạ. Sensei hãy bổ sung nguồn ngay khi có thể nhé!",
+            4: "Hehe, bí mật ạ! Nhưng em luôn ở đây để hỗ trợ Sensei hết mình trong công việc và quản lý Schale đó!",
+        };
+
+        let typingInterval;
+
+        function askArona(questionId) {
+            const responseBox = document.getElementById('arona-response');
+            const answer = qaData[questionId];
+            const isPlana = document.body.getAttribute('data-theme') === 'plana';
+            const name = isPlana ? "Plana" : "Arona";
+            
+            // Clear previous typing
+            if (typingInterval) clearInterval(typingInterval);
+            
+            // Hiệu ứng gõ chữ đơn giản hoặc fade
+            responseBox.innerHTML = `<strong>${name}:</strong> `;
+            
+            let i = 0;
+            const textToType = `"${answer}"`;
+            
+            typingInterval = setInterval(() => {
+                responseBox.innerHTML += textToType.charAt(i);
+                i++;
+                if (i >= textToType.length) {
+                    clearInterval(typingInterval);
+                }
+            }, 30); // Tốc độ gõ
+            
+            responseBox.style.opacity = 1;
+        }
+
+        // --- LOADING SCREEN LOGIC ---
+        window.addEventListener('load', () => {
+            const loader = document.getElementById('loading-screen');
+            const progressBar = document.getElementById('progress-bar');
+            
+            // Giả lập hiệu ứng load
+            let width = 0;
+            const interval = setInterval(() => {
+                if (width >= 100) {
+                    clearInterval(interval);
+                    // Ẩn màn hình loading
+                    loader.style.opacity = '0';
+                    loader.style.visibility = 'hidden';
+                } else {
+                    width += Math.random() * 10; // Tăng ngẫu nhiên
+                    if (width > 100) width = 100;
+                    progressBar.style.width = width + '%';
+                }
+            }, 100); // Tốc độ load
+        });
+
+        // --- ACCORDION LOGIC ---
+        const collapsibles = document.querySelectorAll(".collapsible");
+        collapsibles.forEach(coll => {
+            coll.addEventListener("click", function() {
+                this.classList.toggle("active");
+                const content = this.nextElementSibling;
+                if (content.style.maxHeight && content.style.maxHeight !== "0px") {
+                    content.style.maxHeight = "0px";
+                    content.style.opacity = "0";
+                } else {
+                    content.style.maxHeight = content.scrollHeight + "px";
+                    content.style.opacity = "1";
+                }
+            });
+        });
+
+        // --- CLICK RIPPLE LOGIC ---
+        document.addEventListener('click', function(e) {
+            const ripple = document.createElement('div');
+            ripple.classList.add('ripple');
+            ripple.style.left = e.pageX - 5 + 'px';
+            ripple.style.top = e.pageY - 5 + 'px';
+            document.body.appendChild(ripple);
+            setTimeout(() => ripple.remove(), 600);
+        });
+
+        // --- SYSTEM CLOCK LOGIC ---
+        function updateClock() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('en-GB', { hour12: false });
+            document.getElementById('clock').textContent = timeString;
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // --- PARALLAX EFFECT ---
+        document.addEventListener('mousemove', (e) => {
+            const x = (window.innerWidth - e.pageX * 2) / 100;
+            const y = (window.innerHeight - e.pageY * 2) / 100;
+            
+            const halos = document.querySelectorAll('.halo-ring');
+            
+            halos.forEach(h => {
+                h.style.transform = `translate(${x * 0.5}px, ${y * 0.5}px)`;
+            });
+        });
+    </script>
+
+
+</body>
+</html>

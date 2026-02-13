@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test YouTube Music</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { font-family: Arial; max-width: 800px; margin: 50px auto; padding: 20px; background: #f0f0f0; }
+        .test-box { background: white; padding: 20px; margin: 10px 0; border-radius: 8px; border-left: 4px solid #00AEEF; }
+        .test-box h3 { margin-top: 0; color: #00AEEF; }
+        button { padding: 10px 20px; background: #00AEEF; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; }
+        button:hover { background: #0077A3; }
+        .success { color: green; font-weight: bold; }
+        .error { color: red; font-weight: bold; }
+        .info { color: #0077A3; }
+        code { background: #f5f5f5; padding: 2px 6px; border-radius: 3px; font-family: monospace; }
+    </style>
+</head>
+<body>
+    <h1>🎵 Test YouTube Music Integration</h1>
+    
+    <div class="test-box">
+        <h3>1️⃣ Test Video Database</h3>
+        <p>Kiểm tra xem video database có dữ liệu không</p>
+        <button onclick="testDatabase()">Test Database</button>
+        <div id="result1"></div>
+    </div>
+
+    <div class="test-box">
+        <h3>2️⃣ Test YouTube Embed</h3>
+        <p>Kiểm tra iframe YouTube có hoạt động không</p>
+        <button onclick="testYouTubeEmbed()">Test Embed</button>
+        <div id="result2"></div>
+    </div>
+
+    <div class="test-box">
+        <h3>3️⃣ Test localStorage</h3>
+        <p>Kiểm tra lưu dữ liệu vào trình duyệt</p>
+        <button onclick="testLocalStorage()">Test Storage</button>
+        <div id="result3"></div>
+    </div>
+
+    <div class="test-box">
+        <h3>4️⃣ Test Search Function</h3>
+        <p>Kiểm tra tìm kiếm video</p>
+        <input type="text" id="searchInput" placeholder="Gõ tên video (e.g. 'Rick', 'Counting')">
+        <button onclick="testSearch()">Test Search</button>
+        <div id="result4"></div>
+    </div>
+
+    <div class="test-box">
+        <h3>5️⃣ Video Play Test</h3>
+        <p>Kiểm tra phát video YouTube</p>
+        <button onclick="playTestVideo()">Play Test Video (Rick Astley)</button>
+        <div id="result5"></div>
+    </div>
+
+    <script>
+        const videoDatabase = [
+            { id: 'dQw4w9WgXcQ', title: 'Never Gonna Give You Up', artist: 'Rick Astley' },
+            { id: 'jNQXAC9IVRw', title: 'Me at the zoo', artist: 'Jawed Karim' },
+            { id: 'Ks-_Mh1QhMc', title: 'Counting Stars', artist: 'OneRepublic' },
+            { id: 'ZXsQAXx_ao0', title: 'Jealous', artist: 'Labrinth' },
+            { id: 'w7JthwGuqcE', title: 'Cheerleader', artist: 'OMI' },
+            { id: '9bZkp7q19f0', title: 'GANGNAM STYLE', artist: 'PSY' }
+        ];
+
+        function testDatabase() {
+            const result = document.getElementById('result1');
+            try {
+                if(videoDatabase && videoDatabase.length > 0) {
+                    result.innerHTML = `<p class="success">✅ Database OK!</p>
+                        <p class="info">Có ${videoDatabase.length} video:</p>
+                        <ul>
+                            ${videoDatabase.map(v => `<li>${v.title} - ${v.artist} (ID: ${v.id})</li>`).join('')}
+                        </ul>`;
+                } else {
+                    result.innerHTML = '<p class="error">❌ Database empty!</p>';
+                }
+            } catch(e) {
+                result.innerHTML = `<p class="error">❌ Error: ${e.message}</p>`;
+            }
+        }
+
+        function testYouTubeEmbed() {
+            const result = document.getElementById('result2');
+            try {
+                const videoId = 'dQw4w9WgXcQ'; // Rick Astley
+                const iframe = `<iframe width="100%" height="300" src="https://www.youtube.com/embed/${videoId}?autoplay=0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen style="border-radius: 8px;"></iframe>`;
+                result.innerHTML = `<p class="success">✅ YouTube Embed Working!</p>${iframe}`;
+            } catch(e) {
+                result.innerHTML = `<p class="error">❌ Error: ${e.message}</p>`;
+            }
+        }
+
+        function testLocalStorage() {
+            const result = document.getElementById('result3');
+            try {
+                const testData = { test: 'data', timestamp: new Date().toLocaleString() };
+                localStorage.setItem('test_youtube_music', JSON.stringify(testData));
+                const retrieved = JSON.parse(localStorage.getItem('test_youtube_music'));
+                
+                result.innerHTML = `<p class="success">✅ localStorage Working!</p>
+                    <p class="info">Saved: ${JSON.stringify(testData)}</p>
+                    <p class="info">Retrieved: ${JSON.stringify(retrieved)}</p>`;
+                
+                localStorage.removeItem('test_youtube_music');
+            } catch(e) {
+                result.innerHTML = `<p class="error">❌ Error: ${e.message}</p>`;
+            }
+        }
+
+        function testSearch() {
+            const result = document.getElementById('result4');
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            
+            if(!query) {
+                result.innerHTML = '<p class="error">❌ Nhập từ khóa tìm kiếm</p>';
+                return;
+            }
+
+            try {
+                const found = videoDatabase.filter(v => 
+                    v.title.toLowerCase().includes(query) || 
+                    v.artist.toLowerCase().includes(query)
+                );
+                
+                if(found.length > 0) {
+                    result.innerHTML = `<p class="success">✅ Tìm thấy ${found.length} video:</p>
+                        <ul>
+                            ${found.map(v => `<li>${v.title} - ${v.artist}</li>`).join('')}
+                        </ul>`;
+                } else {
+                    result.innerHTML = '<p class="error">❌ Không tìm thấy video nào</p>';
+                }
+            } catch(e) {
+                result.innerHTML = `<p class="error">❌ Error: ${e.message}</p>`;
+            }
+        }
+
+        function playTestVideo() {
+            const result = document.getElementById('result5');
+            try {
+                const videoId = 'dQw4w9WgXcQ';
+                const title = 'Never Gonna Give You Up - Rick Astley';
+                
+                // Create modal
+                let modal = document.getElementById('test-player-modal');
+                if(!modal) {
+                    modal = document.createElement('div');
+                    modal.id = 'test-player-modal';
+                    modal.style.cssText = `
+                        position: fixed; top: 50%; left: 50%;
+                        transform: translate(-50%, -50%);
+                        width: 90%; max-width: 800px;
+                        background: black; padding: 20px;
+                        border-radius: 15px; z-index: 1000;
+                        box-shadow: 0 0 50px rgba(0,0,0,0.8);
+                    `;
+                    document.body.appendChild(modal);
+                }
+                
+                modal.innerHTML = `
+                    <button onclick="document.getElementById('test-player-modal').style.display='none'" style="position: absolute; top: 10px; right: 10px; padding: 10px 15px; background: red; color: white; border: none; border-radius: 5px; cursor: pointer;">Close</button>
+                    <iframe src="https://www.youtube.com/embed/${videoId}?autoplay=1" width="100%" height="500" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen style="border-radius: 10px;"></iframe>
+                    <p style="color: white; text-align: center; margin-top: 15px;">${title}</p>
+                `;
+                modal.style.display = 'block';
+                
+                result.innerHTML = '<p class="success">✅ Video Opening! Click Close button ở trên để đóng</p>';
+            } catch(e) {
+                result.innerHTML = `<p class="error">❌ Error: ${e.message}</p>`;
+            }
+        }
+
+        // Auto-run basic tests on load
+        window.addEventListener('load', () => {
+            console.log('Page loaded. Ready to test!');
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,1501 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blue Archive Music Player</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap');
+
+        :root {
+            --ba-cyan: #00AEE1;
+            --ba-blue: #128CFA;
+            --ba-dark: #2B3A42;
+            --ba-bg: #F3F8FC;
+            --ba-white: #FFFFFF;
+            --ba-pink: #FF90B3;
+            --ba-text-dark: #2B3A42;
+            --ba-text-light: #7F8C8D;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Nunito', sans-serif;
+            background-color: var(--ba-bg);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+            background: linear-gradient(135deg, #E0F7FA 0%, #F3F8FC 100%);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Nền lưới Tech */
+        .bg-grid {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(0, 174, 225, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 174, 225, 0.05) 1px, transparent 1px);
+            background-size: 40px 40px;
+            animation: grid-move 20s linear infinite;
+            z-index: -2;
+        }
+        
+        /* Hexagon Background Pattern */
+        .hex-pattern {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%2300AEE1' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            z-index: -2;
+        }
+
+        /* Các yếu tố trang trí nền */
+        .bg-line {
+            width: 100%;
+            height: 1px;
+            background: rgba(0, 174, 225, 0.2);
+            position: absolute;
+            top: 50%;
+            z-index: -1;
+        }
+        .bg-circle {
+            width: 600px;
+            height: 600px;
+            border: 1px solid rgba(0, 174, 225, 0.1);
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: -1;
+        }
+
+        /* Khung Player chính - Mở rộng thành Dashboard */
+        .ba-player {
+            width: 1250px;
+            height: 750px;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0.1));
+            border-radius: 30px;
+            box-shadow: 0 30px 60px rgba(0, 174, 225, 0.2), inset 0 0 0 1px rgba(255, 255, 255, 0.5);
+            padding: 0;
+            position: relative;
+            backdrop-filter: blur(40px);
+            -webkit-backdrop-filter: blur(40px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-top: 1px solid rgba(255, 255, 255, 0.8);
+            border-left: 1px solid rgba(255, 255, 255, 0.8);
+            overflow: hidden;
+            display: flex;
+            opacity: 0; /* Ẩn ban đầu để chờ animation */
+            transform: scale(0.9);
+            transition: all 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* Cột trái: Playlist */
+        .left-panel {
+            width: 420px;
+            background: rgba(255, 255, 255, 0.1);
+            border-right: 1px solid rgba(0, 174, 225, 0.2);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            transition: all 0.4s ease;
+        }
+
+        /* Cột phải: Player & Visualizer */
+        .right-panel {
+            flex: 1;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            transition: all 0.4s ease;
+        }
+
+        /* Thanh trang trí */
+        .ba-player::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 6px;
+            background: linear-gradient(90deg, var(--ba-cyan), var(--ba-pink));
+        }
+
+        /* Họa tiết Halo Arona */
+        .arona-halo {
+            position: absolute;
+            top: -30px;
+            right: -30px;
+            width: 100px;
+            height: 100px;
+            border: 4px solid var(--ba-pink);
+            border-radius: 50%;
+            opacity: 0.2;
+            transform: rotate(-15deg) scale(1);
+            animation: halo-pulse 4s infinite ease-in-out;
+            pointer-events: none;
+        }
+
+        .system-header {
+            font-size: 12px;
+            color: var(--ba-cyan);
+            font-weight: 800;
+            margin-bottom: 15px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 10px;
+            position: relative;
+            width: 100%;
+        }
+
+        .album-art {
+            width: 130px;
+            height: 130px;
+            background: linear-gradient(135deg, var(--ba-cyan), var(--ba-blue));
+            border-radius: 50%;
+            margin: 0 auto 30px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-size: 40px;
+            box-shadow: 0 10px 25px rgba(18, 140, 250, 0.3);
+            position: relative;
+            border: 8px solid rgba(255, 255, 255, 0.8);
+            transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .album-art.playing {
+            animation: rotateArt 10s linear infinite;
+            box-shadow: 0 0 40px rgba(0, 174, 225, 0.6);
+        }
+        
+        .album-art::after {
+            content: '♪';
+            position: absolute;
+            font-size: 24px;
+            top: 10px;
+            right: 10px;
+            opacity: 0;
+        }
+
+        /* Hiệu ứng quét Hologram trên Album */
+        .holo-scan {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            border-radius: 50%;
+            background: linear-gradient(180deg, transparent 40%, rgba(0, 174, 225, 0.4) 50%, transparent 60%);
+            background-size: 100% 200%;
+            animation: scan 3s linear infinite;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        @keyframes scan {
+            0% { background-position: 0% 0%; }
+            100% { background-position: 0% 200%; }
+        }
+
+        @keyframes rotateArt {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .song-title {
+            font-size: 36px;
+            font-weight: 800;
+            color: var(--ba-dark);
+            margin-bottom: 15px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .artist-name {
+            font-size: 14px;
+            color: var(--ba-text-light);
+            font-weight: 600;
+            background: rgba(0, 174, 225, 0.1);
+            padding: 4px 12px;
+            border-radius: 15px;
+            display: inline-block;
+        }
+
+        /* Search Bar */
+        .search-box {
+            position: relative;
+            margin-bottom: 15px;
+        }
+        .search-input {
+            width: 100%;
+            padding: 10px 15px 10px 40px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            background: rgba(255, 255, 255, 0.2);
+            color: var(--ba-dark);
+            font-family: inherit;
+            font-weight: 700;
+            outline: none;
+            transition: all 0.3s;
+            box-sizing: border-box;
+        }
+        .search-input:focus {
+            background: rgba(255, 255, 255, 0.6);
+            box-shadow: 0 5px 15px rgba(0, 174, 225, 0.1);
+        }
+        .search-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--ba-text-light);
+            pointer-events: none;
+            font-size: 14px;
+        }
+
+        /* Nút điều khiển */
+        .controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 35px;
+            margin: 25px 0;
+        }
+
+        .btn-control {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--ba-dark);
+            font-size: 26px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-control:hover, .btn-control.active {
+            color: var(--ba-cyan);
+        }
+        
+        .btn-control.active-mode {
+            color: var(--ba-cyan);
+            position: relative;
+        }
+        .btn-control.active-mode::after {
+            content: '•';
+            position: absolute;
+            bottom: -8px; left: 50%; transform: translateX(-50%);
+            font-size: 16px; color: var(--ba-cyan);
+        }
+
+        .btn-play {
+            width: 90px;
+            height: 90px;
+            background: linear-gradient(135deg, var(--ba-cyan), var(--ba-pink));
+            border-radius: 50%;
+            color: white;
+            font-size: 36px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 10px 25px rgba(0, 174, 225, 0.4);
+            border: none;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .btn-play:hover {
+            transform: scale(1.05);
+            box-shadow: 0 15px 30px rgba(255, 144, 179, 0.5);
+        }
+
+        .btn-heart {
+            color: #BDC3C7;
+            font-size: 20px;
+            transition: all 0.3s;
+        }
+        .btn-heart:hover, .btn-heart.active {
+            color: var(--ba-pink);
+            transform: scale(1.2);
+        }
+
+        /* Thanh tiến trình */
+        .progress-area {
+            width: 100%;
+            height: 6px;
+            background: #E0E0E0;
+            border-radius: 10px;
+            cursor: pointer;
+            margin: 20px 0 10px;
+            position: relative;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--ba-cyan), var(--ba-blue));
+            border-radius: 10px;
+            width: 0%; /* JS sẽ cập nhật */
+            position: relative;
+            transition: width 0.1s linear;
+            box-shadow: 0 0 15px rgba(0, 174, 225, 0.8);
+        }
+
+        .time-display {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: var(--ba-text-light);
+            font-weight: 700;
+            width: 100%;
+        }
+
+        /* Danh sách nhạc */
+        .playlist {
+            flex: 1;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        .playlist::-webkit-scrollbar { width: 5px; }
+        .playlist::-webkit-scrollbar-track { background: #f1f1f1; }
+        .playlist::-webkit-scrollbar-thumb { background: #ccc; border-radius: 5px; }
+        .playlist::-webkit-scrollbar-thumb:hover { background: var(--ba-cyan); }
+
+        .playlist-item {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-bottom: 5px;
+        }
+
+        .playlist-item:hover { background-color: rgba(0, 174, 225, 0.05); }
+        
+        .playlist-item.active {
+            background-color: rgba(0, 174, 225, 0.1);
+            border-left: 4px solid var(--ba-cyan);
+        }
+
+        .playlist-item.active .song-name { color: var(--ba-cyan); }
+
+        .song-index { font-size: 12px; color: #BDC3C7; width: 25px; font-weight: 700; }
+        .song-name { font-size: 14px; font-weight: 700; color: var(--ba-dark); flex-grow: 1; }
+        .song-duration { font-size: 12px; color: #95A5A6; }
+
+        /* Animation cho Visualizer */
+        @keyframes jump {
+            0% { height: 5px; }
+            50% { height: 25px; }
+            100% { height: 5px; }
+        }
+
+        /* Particles Effect */
+        .particles span {
+            position: absolute;
+            bottom: -50px;
+            background-color: rgba(0, 174, 225, 0.3);
+            border-radius: 50%;
+            animation: rise 15s infinite ease-in;
+            z-index: -1;
+        }
+        .particles span:nth-child(odd) { background-color: rgba(255, 144, 179, 0.3); }
+        
+        @keyframes rise {
+            0% { bottom: -50px; transform: translateX(0); opacity: 0; }
+            50% { opacity: 1; }
+            100% { bottom: 100vh; transform: translateX(100px); opacity: 0; }
+        }
+
+        /* Grid Movement */
+        @keyframes grid-move {
+            0% { background-position: 0 0; }
+            100% { background-position: 40px 40px; }
+        }
+
+        /* Tabs cho Playlist */
+        .playlist-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            background: rgba(255, 255, 255, 0.3);
+            padding: 5px;
+            border-radius: 12px;
+        }
+        .tab-btn {
+            flex: 1;
+            padding: 8px;
+            border: none;
+            background: transparent;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 700;
+            color: var(--ba-text-light);
+            transition: all 0.2s;
+            font-size: 13px;
+        }
+        .tab-btn:hover { background: rgba(255,255,255,0.5); }
+        .tab-btn.active {
+            background: var(--ba-white);
+            color: var(--ba-cyan);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        /* --- MENU & TÍNH NĂNG MỚI --- */
+
+        /* Nút Menu Hamburger */
+        .btn-menu {
+            position: absolute;
+            top: 25px;
+            right: 25px;
+            background: rgba(255, 255, 255, 0.5);
+            border: 1px solid rgba(0, 174, 225, 0.2);
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            color: var(--ba-cyan);
+            font-size: 18px;
+            cursor: pointer;
+            z-index: 100;
+            transition: all 0.3s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .btn-menu:hover { background: var(--ba-cyan); color: white; }
+
+        /* Sidebar Menu */
+        .side-menu {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 260px;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            box-shadow: -10px 0 30px rgba(0,0,0,0.05);
+            z-index: 90;
+            transform: translateX(110%);
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            padding: 80px 20px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            border-left: 1px solid rgba(255,255,255,0.5);
+        }
+        .side-menu.open { transform: translateX(0); }
+
+        /* Menu Items */
+        .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            border-radius: 15px;
+            background: rgba(0, 174, 225, 0.05);
+            cursor: pointer;
+            transition: all 0.2s;
+            color: var(--ba-text-dark);
+            font-weight: 700;
+            font-size: 14px;
+            border: 1px solid transparent;
+        }
+        .menu-item:hover {
+            background: var(--ba-cyan);
+            color: white;
+            transform: translateX(-5px);
+            box-shadow: 0 5px 15px rgba(0, 174, 225, 0.3);
+        }
+        .menu-item i { width: 25px; text-align: center; font-size: 16px; }
+
+        /* Dark Mode Styles */
+        body.dark-mode {
+            --ba-bg: #111827;
+            --ba-dark: #F3F4F6;
+            --ba-white: #1F2937;
+            --ba-text-light: #9CA3AF;
+            --ba-text-dark: #E5E7EB;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+        }
+        body.dark-mode .ba-player {
+            background: rgba(31, 41, 55, 0.85);
+            border-color: rgba(255,255,255,0.1);
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
+        }
+        body.dark-mode .left-panel { background: rgba(17, 24, 39, 0.5); border-right-color: rgba(255,255,255,0.1); }
+        body.dark-mode .volume-container { background: rgba(17, 24, 39, 0.8); }
+        body.dark-mode .side-menu { background: rgba(31, 41, 55, 0.95); border-left-color: rgba(255,255,255,0.1); }
+        body.dark-mode .menu-item { background: rgba(255,255,255,0.05); }
+        body.dark-mode .menu-item:hover { background: var(--ba-cyan); }
+        body.dark-mode .playlist-item:hover { background-color: rgba(255, 255, 255, 0.1); }
+        body.dark-mode .btn-menu { background: rgba(255,255,255,0.1); color: white; }
+
+        /* Zen Mode Styles */
+        body.zen-mode .left-panel {
+            width: 0;
+            padding: 0;
+            opacity: 0;
+            overflow: hidden;
+        }
+
+        /* Click Ripple Effect */
+        .ripple {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(0, 174, 225, 0.4);
+            transform: scale(0);
+            animation: ripple-anim 0.6s linear;
+            pointer-events: none;
+            z-index: 9999;
+        }
+        @keyframes ripple-anim {
+            to { transform: scale(4); opacity: 0; }
+        }
+
+        /* MomoTalk Notification */
+        .momotalk-notif {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            background: white;
+            padding: 15px 25px;
+            border-radius: 50px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            z-index: 1000;
+            transition: transform 0.5s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+            border: 2px solid var(--ba-pink);
+        }
+        .momotalk-notif.show { transform: translateX(-50%) translateY(0); }
+        .momotalk-icon { width: 30px; height: 30px; background: var(--ba-pink); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; }
+        .momotalk-text { font-weight: 700; color: var(--ba-dark); font-size: 14px; }
+
+        /* Custom Toast Notification */
+        .arona-toast {
+            position: fixed;
+            top: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-20px);
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 10px 20px;
+            border-radius: 20px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            display: flex; align-items: center; gap: 10px;
+            opacity: 0; visibility: hidden;
+            transition: all 0.3s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+            z-index: 2000;
+            border: 1px solid rgba(0, 174, 225, 0.2);
+        }
+        .arona-toast.show { opacity: 1; visibility: visible; transform: translateX(-50%) translateY(0); }
+        .arona-toast i { color: var(--ba-cyan); }
+
+        /* Transition Animation */
+        .fade-out {
+            opacity: 0;
+            transform: translateY(-10px);
+            transition: all 0.3s ease;
+        }
+        .fade-in {
+            animation: fadeIn 0.3s forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* --- LOADING SCREEN --- */
+        #loader-screen {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            pointer-events: none; /* Để click xuyên qua khi ẩn */
+        }
+        
+        /* Hai cánh cửa trượt */
+        .loader-shutter-top, .loader-shutter-bottom {
+            position: absolute;
+            left: 0;
+            width: 100%;
+            height: 50%;
+            background: #fff;
+            z-index: 10;
+            transition: transform 1s cubic-bezier(0.8, 0, 0.2, 1);
+        }
+        .loader-shutter-top { top: 0; border-bottom: 1px solid rgba(0, 174, 225, 0.1); transform-origin: top; }
+        .loader-shutter-bottom { bottom: 0; border-top: 1px solid rgba(0, 174, 225, 0.1); transform-origin: bottom; }
+
+        /* Nội dung bên trong Loader */
+        .loader-content {
+            z-index: 20;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: opacity 0.5s ease;
+            position: relative;
+        }
+
+        .loader-halo-ring {
+            width: 60px; height: 60px;
+            border: 4px solid var(--ba-cyan);
+            border-top-color: transparent;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+            box-shadow: 0 0 15px rgba(0, 174, 225, 0.2);
+        }
+
+        .loader-title {
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--ba-dark);
+            letter-spacing: 2px;
+            margin-bottom: 5px;
+        }
+        .loader-subtitle {
+            font-size: 12px;
+            color: var(--ba-cyan);
+            font-weight: 700;
+            letter-spacing: 4px;
+            margin-bottom: 40px;
+        }
+
+        .loading-bar-container {
+            width: 250px;
+            height: 4px;
+            background: #f0f0f0;
+            border-radius: 2px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+        
+        .loading-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: var(--ba-cyan);
+            transition: width 0.3s ease-out;
+        }
+
+        .loading-text {
+            font-family: 'Nunito', sans-serif;
+            font-weight: 700;
+            color: #95A5A6;
+            font-size: 12px;
+            height: 20px;
+        }
+
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        /* Class để kích hoạt animation vào */
+        .ba-player.loaded {
+            opacity: 1;
+            transform: scale(1);
+        }
+        
+        /* Trạng thái hoàn tất của Loader */
+        #loader-screen.finish .loader-shutter-top { transform: translateY(-100%); }
+        #loader-screen.finish .loader-shutter-bottom { transform: translateY(100%); }
+        #loader-screen.finish .loader-content { opacity: 0; }
+
+        /* --- CÁC HIỆU ỨNG MỚI --- */
+
+        /* 1. Trang trí góc (Tech Corners) */
+        .tech-corner {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border: 3px solid var(--ba-cyan);
+            opacity: 0.6;
+            pointer-events: none;
+        }
+        .tc-tl { top: 15px; left: 15px; border-right: none; border-bottom: none; border-radius: 8px 0 0 0; }
+        .tc-tr { top: 15px; right: 15px; border-left: none; border-bottom: none; border-radius: 0 8px 0 0; }
+        .tc-bl { bottom: 15px; left: 15px; border-right: none; border-top: none; border-radius: 0 0 0 8px; }
+        .tc-br { bottom: 15px; right: 15px; border-left: none; border-top: none; border-radius: 0 0 8px 0; }
+
+        /* 2. Hình khối trôi nổi (Floating Shapes) */
+        .floating-shape {
+            position: absolute;
+            background: rgba(0, 174, 225, 0.1);
+            z-index: -5;
+            transition: transform 0.1s ease-out; /* Changed for parallax */
+        }
+        .shape-1 {
+            width: 150px; height: 150px;
+            top: 10%; left: 10%;
+            clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+            animation-delay: 0s;
+            background: linear-gradient(45deg, rgba(0,174,225,0.2), transparent);
+        }
+        .shape-2 {
+            width: 100px; height: 100px;
+            bottom: 15%; right: 10%;
+            border-radius: 15px;
+            transform: rotate(45deg);
+            animation-delay: 2s;
+            border: 2px solid rgba(255, 144, 179, 0.2);
+            background: transparent;
+        }
+        .shape-3 {
+            width: 80px; height: 80px;
+            top: 20%; right: 25%;
+            border-radius: 50%;
+            background: rgba(18, 140, 250, 0.1);
+            animation-delay: 4s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(10deg); }
+        }
+
+        @keyframes halo-pulse {
+            0% { transform: rotate(-15deg) scale(1); opacity: 0.2; }
+            50% { transform: rotate(-15deg) scale(1.1); opacity: 0.4; }
+            100% { transform: rotate(-15deg) scale(1); opacity: 0.2; }
+        }
+
+        /* 3. System Log Area */
+        .system-log-area {
+            margin-top: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 10px;
+            color: #95A5A6;
+            background: rgba(0,0,0,0.03);
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px dashed rgba(0,0,0,0.1);
+        }
+        .log-line {
+            margin-bottom: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .log-line::before { content: '> '; color: var(--ba-cyan); }
+
+    </style>
+</head>
+<body>
+
+    <!-- Loading Screen -->
+    <div id="loader-screen">
+        <div class="loader-shutter-top"></div>
+        <div class="loader-shutter-bottom"></div>
+        <div class="loader-content">
+            <div class="loader-halo-ring"></div>
+            <div class="loader-title">BLUE ARCHIVE</div>
+            <div class="loader-subtitle">SHITTIM CHEST OS</div>
+            <div class="loading-bar-container">
+                <div class="loading-bar-fill" id="loader-progress"></div>
+            </div>
+            <div class="loading-text" id="loader-text">Initializing...</div>
+        </div>
+    </div>
+
+    <div class="bg-grid"></div>
+    <div class="hex-pattern"></div>
+    
+    <!-- Particles Background -->
+    <div class="particles">
+        <span style="width: 20px; height: 20px; left: 10%; animation-duration: 8s;"></span>
+        <span style="width: 30px; height: 30px; left: 20%; animation-duration: 12s; animation-delay: 2s;"></span>
+        <span style="width: 15px; height: 15px; left: 35%; animation-duration: 10s; animation-delay: 4s;"></span>
+        <span style="width: 25px; height: 25px; left: 50%; animation-duration: 15s; animation-delay: 0s;"></span>
+        <span style="width: 20px; height: 20px; left: 65%; animation-duration: 9s; animation-delay: 3s;"></span>
+        <span style="width: 35px; height: 35px; left: 80%; animation-duration: 11s; animation-delay: 1s;"></span>
+        <span style="width: 10px; height: 10px; left: 90%; animation-duration: 7s; animation-delay: 5s;"></span>
+    </div>
+    
+    <!-- Các hình khối trang trí nền -->
+    <div class="floating-shape shape-1"></div>
+    <div class="floating-shape shape-2"></div>
+    <div class="floating-shape shape-3"></div>
+
+    <div class="bg-circle"></div>
+    <div class="bg-line"></div>
+
+    <div class="ba-player">
+        <!-- Góc trang trí -->
+        <div class="tech-corner tc-tl"></div>
+        <div class="tech-corner tc-tr"></div>
+        <div class="tech-corner tc-bl"></div>
+        <div class="tech-corner tc-br"></div>
+
+        <!-- Nút Menu -->
+        <button class="btn-menu" id="btn-menu"><i class="fas fa-bars"></i></button>
+
+        <!-- Sidebar Menu -->
+        <div class="side-menu" id="side-menu">
+            <div class="menu-item" id="toggle-theme">
+                <i class="fas fa-moon"></i> Night Operation
+            </div>
+            <div class="menu-item" id="toggle-particles">
+                <i class="fas fa-wind"></i> Performance Mode
+            </div>
+            <div class="menu-item" id="momotalk-btn">
+                <i class="fas fa-comment-dots"></i> MomoTalk Test
+            </div>
+            <div class="menu-item" id="zen-mode-btn">
+                <i class="fas fa-expand"></i> Zen Mode
+            </div>
+            <div class="menu-item" id="sleep-timer-btn">
+                <i class="fas fa-stopwatch"></i> Hẹn giờ tắt: Tắt
+            </div>
+        </div>
+
+        <div class="arona-halo"></div>
+        
+        <!-- Cột Trái: Playlist -->
+        <div class="left-panel">
+            <div class="system-header">
+                <i class="fas fa-terminal"></i> SHITTIM CHEST OS <span style="float:right">v2.0</span>
+            </div>
+            <div style="margin-bottom: 15px; font-weight: 700; color: var(--ba-dark);">
+                Chào mừng trở lại, Sensei!
+            </div>
+            <div class="search-box">
+                <i class="fas fa-search search-icon"></i>
+                <input type="text" class="search-input" id="search-input" placeholder="Tìm kiếm bài hát...">
+            </div>
+            <div class="playlist-tabs">
+                <button class="tab-btn active" id="tab-all">Tất cả</button>
+                <button class="tab-btn" id="tab-fav">Yêu thích</button>
+            </div>
+            <div class="playlist" id="playlist">
+                <!-- Playlist items generated by JS -->
+            </div>
+        </div>
+
+        <!-- Cột Phải: Player -->
+        <div class="right-panel">
+            <div class="header">
+                <div class="album-art" id="album-art">
+                    <i class="fas fa-music"></i>
+                    <div class="holo-scan"></div> <!-- Thêm hiệu ứng quét -->
+                </div>
+                <h2 class="song-title" id="current-title">Constant Moderato</h2>
+                <p class="artist-name" id="current-artist">Blue Archive OST</p>
+            </div>
+
+            <div class="progress-area" id="progress-area">
+                <div class="progress-bar" id="progress-bar"></div>
+            </div>
+            <div class="time-display">
+                <span id="current-time">0:00</span>
+                <span id="total-duration">2:35</span>
+            </div>
+
+            <div class="controls">
+                <button class="btn-control" id="shuffle-btn" title="Trộn bài"><i class="fas fa-random"></i></button>
+                <button class="btn-control" id="prev-btn"><i class="fas fa-step-backward"></i></button>
+                <button class="btn-play" id="play-btn"><i class="fas fa-play"></i></button>
+                <button class="btn-control" id="next-btn"><i class="fas fa-step-forward"></i></button>
+                <button class="btn-control" id="repeat-btn" title="Lặp lại"><i class="fas fa-redo"></i></button>
+                <button class="btn-control btn-heart" id="heart-btn" title="Favorite"><i class="fas fa-heart"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Thẻ Audio ẩn -->
+    <audio id="audio-player" crossorigin="anonymous"></audio>
+
+    <script>
+        // Danh sách nhạc (Placeholder - Bạn hãy thay đường dẫn src bằng file mp3 thật)
+        const musicData = [
+            { title: "Constant Moderato", artist: "Mitsukiyo", src: "blue_archive.mp3", duration: "2:35" },
+            { title: "Unwelcome School", artist: "Mitsukiyo", src: "#", duration: "2:10" },
+            { title: "Connected Sky", artist: "KARUT", src: "#", duration: "3:05" },
+            { title: "RE Aoharu", artist: "Nor", src: "#", duration: "2:45" },
+            { title: "Target for Love", artist: "Lee Jin-ah", src: "#", duration: "3:20" },
+            { title: "Hifumi Daisuki", artist: "Hifumi", src: "#", duration: "2:50" },
+            { title: "Pixel Time", artist: "Mitsukiyo", src: "#", duration: "2:15" },
+            { title: "Lovely Picnic", artist: "Mitsukiyo", src: "#", duration: "2:30" },
+            { title: "Honey Jam", artist: "Nor", src: "#", duration: "2:20" },
+            { title: "Step by Step", artist: "KARUT", src: "#", duration: "2:40" },
+            { title: "Theme 11", artist: "Mitsukiyo", src: "#", duration: "2:45" },
+            { title: "Mechanical J", artist: "Nor", src: "#", duration: "2:30" },
+            { title: "Virtual Storm", artist: "KARUT", src: "#", duration: "2:55" },
+            { title: "Tech N Tech", artist: "Mitsukiyo", src: "#", duration: "2:25" },
+            { title: "Party Time", artist: "Mitsukiyo", src: "#", duration: "2:15" },
+            { title: "Endless Carnival", artist: "Nor", src: "#", duration: "2:50" },
+            { title: "Fade Out", artist: "KARUT", src: "#", duration: "2:40" },
+            { title: "Alert", artist: "Mitsukiyo", src: "#", duration: "2:20" },
+            { title: "CrossFire", artist: "Nor", src: "#", duration: "2:35" },
+            { title: "Interface", artist: "KARUT", src: "#", duration: "2:45" },
+            { title: "Out of Control", artist: "Mitsukiyo", src: "#", duration: "2:55" },
+            { title: "Iron Lotus", artist: "Nor", src: "#", duration: "3:10" },
+            { title: "The Dragon of Dojima", artist: "KARUT", src: "#", duration: "2:50" },
+            { title: "Kaiten Hurricane", artist: "Mitsukiyo", src: "#", duration: "2:40" },
+            { title: "GGF", artist: "Nor", src: "#", duration: "2:30" },
+            { title: "Summer Bounce", artist: "KARUT", src: "#", duration: "2:45" },
+            { title: "Summertime", artist: "Mitsukiyo", src: "#", duration: "2:25" },
+            { title: "Rolling Beat", artist: "Nor", src: "#", duration: "2:35" },
+            { title: "Shooting Stars", artist: "KARUT", src: "#", duration: "2:50" },
+            { title: "Future Bossa", artist: "Mitsukiyo", src: "#", duration: "2:40" }
+        ];
+        
+        // Fake Lyrics Data
+        const lyricsData = [
+            "Sensei, hôm nay chúng ta sẽ làm gì?",
+            "Bầu trời Kivotos thật trong xanh...",
+            "Đừng quên kiểm tra lịch trình nhé!",
+            "Arona sẽ luôn hỗ trợ Sensei!",
+            "Cùng nhau cố gắng nào!",
+            "♪ La la la la la ♪",
+            "Mọi thứ đều ổn định...",
+            "Kết nối Shittim Chest: Ổn định."
+        ];
+
+        const playBtn = document.getElementById('play-btn');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const progressBar = document.getElementById('progress-bar');
+        const playlistEl = document.getElementById('playlist');
+        const titleEl = document.getElementById('current-title');
+        const artistEl = document.getElementById('current-artist');
+        const currentTimeEl = document.getElementById('current-time');
+        const totalDurationEl = document.getElementById('total-duration');
+        const visualizerEl = document.getElementById('visualizer');
+        const albumArt = document.getElementById('album-art');
+        const heartBtn = document.getElementById('heart-btn');
+        const btnMenu = document.getElementById('btn-menu');
+        const shuffleBtn = document.getElementById('shuffle-btn');
+        const repeatBtn = document.getElementById('repeat-btn');
+        const searchInput = document.getElementById('search-input');
+        const sideMenu = document.getElementById('side-menu');
+        const toggleThemeBtn = document.getElementById('toggle-theme');
+        const toggleParticlesBtn = document.getElementById('toggle-particles');
+        const momotalkBtn = document.getElementById('momotalk-btn');
+        const zenModeBtn = document.getElementById('zen-mode-btn');
+        const audioPlayer = document.getElementById('audio-player');
+        const progressArea = document.getElementById('progress-area');
+        const tabAll = document.getElementById('tab-all');
+        const tabFav = document.getElementById('tab-fav');
+        const sleepTimerBtn = document.getElementById('sleep-timer-btn');
+        const loaderScreen = document.getElementById('loader-screen');
+        const loaderProgress = document.getElementById('loader-progress');
+        const loaderText = document.getElementById('loader-text');
+        const mainPlayer = document.querySelector('.ba-player');
+
+        // Biến cho Web Audio API
+        let audioContext;
+        let analyser;
+        let source;
+        let visualizerAnimationFrame;
+        let songIndex = 0;
+        let isPlaying = false;
+        let isFavoritesView = false;
+        let isShuffle = false;
+        let repeatMode = 0; // 0: None, 1: All, 2: One
+
+        function renderPlaylist() {
+            playlistEl.innerHTML = '';
+            const indices = getPlaylistIndices();
+
+            if (indices.length === 0) {
+                playlistEl.innerHTML = '<div style="text-align:center; padding:20px; color:var(--ba-text-light); font-size:13px;">Chưa có bài hát nào.<br>Hãy thả tim để thêm vào đây!</div>';
+                return;
+            }
+
+            indices.forEach((originalIndex) => {
+                const song = musicData[originalIndex];
+                const li = document.createElement('div');
+                li.classList.add('playlist-item');
+                li.setAttribute('data-index', originalIndex);
+                if (originalIndex === songIndex) li.classList.add('active');
+                li.innerHTML = `
+                    <span class="song-index">${originalIndex + 1}</span>
+                    <div class="song-name">${song.title}</div>
+                    <span class="song-duration">${song.duration}</span>
+                `;
+                li.addEventListener('click', () => {
+                    playSongWithTransition(originalIndex);
+                });
+                playlistEl.appendChild(li);
+            });
+        }
+
+        function getPlaylistIndices() {
+            if (isFavoritesView) {
+                return musicData.map((s, i) => s.favorite ? i : -1).filter(i => i !== -1);
+            } else {
+                return musicData.map((s, i) => i);
+            }
+        }
+
+        function updateActiveSongInPlaylist() {
+            const items = document.querySelectorAll('.playlist-item');
+            items.forEach(item => {
+                item.classList.remove('active');
+                if (parseInt(item.getAttribute('data-index')) === songIndex) {
+                    item.classList.add('active');
+                    item.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }
+            });
+        }
+
+        // Search Functionality
+        searchInput.addEventListener('input', (e) => {
+            const term = e.target.value.toLowerCase();
+            const items = document.querySelectorAll('.playlist-item');
+            
+            items.forEach(item => {
+                const title = item.querySelector('.song-name').innerText.toLowerCase();
+                if (title.includes(term)) {
+                    item.style.display = 'flex';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        });
+
+        // Khởi tạo Audio Context (Chỉ chạy 1 lần)
+        function initAudioContext() {
+            if (!audioContext) {
+                try {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    audioContext = new AudioContext();
+                    // Không cần analyser nữa vì đã bỏ visualizer
+                } catch (e) {
+                    console.log("Audio Context init failed (có thể do chính sách trình duyệt với file local):", e);
+                }
+            }
+        }
+
+        function loadSong(index) {
+            const song = musicData[index];
+            titleEl.innerText = song.title;
+            artistEl.innerText = song.artist;
+            audioPlayer.src = song.src;
+            
+            // Cập nhật trạng thái nút tim
+            if (song.favorite) {
+                heartBtn.classList.add('active');
+                heartBtn.innerHTML = '<i class="fas fa-heart"></i>';
+            } else {
+                heartBtn.classList.remove('active');
+                heartBtn.innerHTML = '<i class="far fa-heart"></i>';
+            }
+
+            updateActiveSongInPlaylist();
+
+            // Reset khi load bài mới (đợi metadata để hiện thời gian tổng)
+            // progressBar.style.width = '0%'; // Sẽ được cập nhật bởi timeupdate
+        }
+
+        function updateVisualizerRealtime() {
+            // Đã tắt cập nhật theo thời gian thực theo yêu cầu
+        }
+
+        function playSong() {
+            // Khởi tạo AudioContext nếu chưa có
+            initAudioContext();
+            if (audioContext && audioContext.state === 'suspended') {
+                audioContext.resume();
+            }
+
+            isPlaying = true;
+            playBtn.innerHTML = '<i class="fas fa-pause"></i>';
+            albumArt.classList.add('playing');
+            audioPlayer.play();
+        }
+
+        function pauseSong() {
+            isPlaying = false;
+            playBtn.innerHTML = '<i class="fas fa-play"></i>';
+            albumArt.classList.remove('playing');
+            audioPlayer.pause();
+        }
+
+        // Cập nhật thanh tiến trình và thời gian thực
+        audioPlayer.addEventListener('timeupdate', (e) => {
+            const currentTime = e.target.currentTime;
+            const duration = e.target.duration;
+
+            if (isNaN(duration)) return;
+
+            const progressPercent = (currentTime / duration) * 100;
+            progressBar.style.width = `${progressPercent}%`;
+
+            // Cập nhật thời gian hiển thị
+            currentTimeEl.innerText = formatTime(currentTime);
+            totalDurationEl.innerText = formatTime(duration);
+        });
+
+        // Sự kiện khi metadata (thời lượng) tải xong
+        audioPlayer.addEventListener('loadedmetadata', () => {
+            totalDurationEl.innerText = formatTime(audioPlayer.duration);
+            progressBar.style.width = '0%';
+        });
+
+        // Xử lý khi bài hát kết thúc
+        audioPlayer.addEventListener('ended', () => {
+            if (repeatMode === 2) {
+                // Repeat One
+                audioPlayer.currentTime = 0;
+                playSong();
+            } else if (isShuffle) {
+                // Shuffle
+                playRandomSong();
+            } else {
+                // Normal / Repeat All
+                nextBtn.click();
+            }
+        });
+
+        // Tính năng tua nhạc (Seek) khi click vào thanh tiến trình
+        progressArea.addEventListener('click', (e) => {
+            const width = progressArea.clientWidth;
+            const clickX = e.offsetX;
+            const duration = audioPlayer.duration;
+            
+            if (!isNaN(duration)) {
+                audioPlayer.currentTime = (clickX / width) * duration;
+            }
+        });
+
+        // Hàm định dạng thời gian (giây -> mm:ss)
+        function formatTime(seconds) {
+            let min = Math.floor(seconds / 60);
+            let sec = Math.floor(seconds % 60);
+            if (sec < 10) {
+                sec = `0${sec}`;
+            }
+            return `${min}:${sec}`;
+        }
+
+        // Hàm chuyển bài có hiệu ứng
+        function playSongWithTransition(newIndex) {
+            const header = document.querySelector('.header');
+            header.classList.add('fade-out');
+            
+            setTimeout(() => {
+                songIndex = newIndex;
+                loadSong(songIndex);
+                if (isPlaying) playSong();
+                
+                header.classList.remove('fade-out');
+                header.classList.add('fade-in');
+                
+                setTimeout(() => {
+                    header.classList.remove('fade-in');
+                }, 300);
+            }, 300);
+        }
+
+        function playRandomSong() {
+            const indices = getPlaylistIndices();
+            if (indices.length > 1) {
+                let newIndex;
+                do {
+                    newIndex = indices[Math.floor(Math.random() * indices.length)];
+                } while (newIndex === songIndex);
+                playSongWithTransition(newIndex);
+            }
+        }
+
+        playBtn.addEventListener('click', () => isPlaying ? pauseSong() : playSong());
+
+        prevBtn.addEventListener('click', () => {
+            const indices = getPlaylistIndices();
+            let currentPos = indices.indexOf(songIndex);
+            if (currentPos === -1) currentPos = 0; // Fallback
+            
+            let prevPos = (currentPos - 1 + indices.length) % indices.length;
+            playSongWithTransition(indices[prevPos]);
+        });
+
+        nextBtn.addEventListener('click', () => {
+            if (isShuffle) {
+                playRandomSong();
+                return;
+            }
+            
+            const indices = getPlaylistIndices();
+            let currentPos = indices.indexOf(songIndex);
+            if (currentPos === -1) currentPos = -1;
+            
+            let nextPos = (currentPos + 1) % indices.length;
+            playSongWithTransition(indices[nextPos]);
+        });
+
+        // Shuffle Button Logic
+        shuffleBtn.addEventListener('click', () => {
+            isShuffle = !isShuffle;
+            shuffleBtn.classList.toggle('active-mode', isShuffle);
+            showToast(isShuffle ? "Đã bật trộn bài" : "Đã tắt trộn bài");
+        });
+
+        // Repeat Button Logic
+        repeatBtn.addEventListener('click', () => {
+            repeatMode = (repeatMode + 1) % 3;
+            // 0: None, 1: All, 2: One
+            if (repeatMode === 0) {
+                repeatBtn.classList.remove('active-mode');
+                repeatBtn.innerHTML = '<i class="fas fa-redo"></i>';
+                showToast("Tắt lặp lại");
+            } else if (repeatMode === 1) {
+                repeatBtn.classList.add('active-mode');
+                repeatBtn.innerHTML = '<i class="fas fa-redo"></i>';
+                showToast("Lặp lại danh sách");
+            } else {
+                repeatBtn.classList.add('active-mode');
+                repeatBtn.innerHTML = '<i class="fas fa-redo-alt"></i><span style="font-size:10px; position:absolute; top:8px; right:-2px;">1</span>';
+                showToast("Lặp lại 1 bài");
+            }
+        });
+
+        heartBtn.addEventListener('click', () => {
+            musicData[songIndex].favorite = !musicData[songIndex].favorite;
+            
+            if (musicData[songIndex].favorite) {
+                heartBtn.classList.add('active');
+                heartBtn.innerHTML = '<i class="fas fa-heart"></i>';
+                showToast("Đã thêm vào Yêu thích");
+            } else {
+                heartBtn.classList.remove('active');
+                heartBtn.innerHTML = '<i class="far fa-heart"></i>';
+                showToast("Đã xóa khỏi Yêu thích");
+            }
+
+            if (isFavoritesView) {
+                renderPlaylist();
+            }
+        });
+
+        // Custom Toast Function
+        function showToast(message) {
+            // Xóa toast cũ nếu có
+            const oldToast = document.querySelector('.arona-toast');
+            if(oldToast) oldToast.remove();
+
+            const toast = document.createElement('div');
+            toast.className = 'arona-toast';
+            toast.innerHTML = `<i class="fas fa-info-circle"></i> <span>${message}</span>`;
+            document.body.appendChild(toast);
+
+            setTimeout(() => toast.classList.add('show'), 10);
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 300);
+            }, 2000);
+        }
+
+        // Parallax Effect
+        document.addEventListener('mousemove', (e) => {
+            const shapes = document.querySelectorAll('.floating-shape');
+            const x = (window.innerWidth - e.pageX) / 50;
+            const y = (window.innerHeight - e.pageY) / 50;
+            
+            shapes.forEach((shape, index) => {
+                const speed = (index + 1) * 0.5;
+                shape.style.transform = `translate(${x * speed}px, ${y * speed}px) rotate(${x}deg)`;
+            });
+        });
+
+        // Click Ripple Effect
+        document.addEventListener('click', (e) => {
+            const ripple = document.createElement('div');
+            ripple.classList.add('ripple');
+            ripple.style.left = e.clientX + 'px';
+            ripple.style.top = e.clientY + 'px';
+            document.body.appendChild(ripple);
+            setTimeout(() => ripple.remove(), 600);
+        });
+
+        // --- MENU FEATURES ---
+
+        // 1. Toggle Menu
+        btnMenu.addEventListener('click', (e) => {
+            e.stopPropagation();
+            sideMenu.classList.toggle('open');
+            btnMenu.innerHTML = sideMenu.classList.contains('open') ? '<i class="fas fa-times"></i>' : '<i class="fas fa-bars"></i>';
+        });
+
+        // Close menu when clicking outside
+        document.addEventListener('click', (e) => {
+            if (!sideMenu.contains(e.target) && !btnMenu.contains(e.target)) {
+                sideMenu.classList.remove('open');
+                btnMenu.innerHTML = '<i class="fas fa-bars"></i>';
+            }
+        });
+
+        // 2. Dark Mode
+        toggleThemeBtn.addEventListener('click', () => {
+            document.body.classList.toggle('dark-mode');
+            const isDark = document.body.classList.contains('dark-mode');
+            toggleThemeBtn.innerHTML = isDark ? '<i class="fas fa-sun"></i> Day Operation' : '<i class="fas fa-moon"></i> Night Operation';
+        });
+
+        // 3. Performance Mode (Toggle Particles)
+        toggleParticlesBtn.addEventListener('click', () => {
+            const particles = document.querySelector('.particles');
+            const isHidden = particles.style.display === 'none';
+            particles.style.display = isHidden ? 'block' : 'none';
+            toggleParticlesBtn.innerHTML = isHidden ? '<i class="fas fa-wind"></i> Performance Mode' : '<i class="fas fa-bolt"></i> High Performance';
+        });
+
+        // 4. MomoTalk Simulator
+        momotalkBtn.addEventListener('click', () => {
+            const messages = ["Sensei, làm việc đi!", "Đừng quên họp lúc 3h nhé.", "Em tìm thấy quán ramen mới!", "Arona đói bụng quá...", "Nhiệm vụ mới đã có!"];
+            const msg = messages[Math.floor(Math.random() * messages.length)];
+            
+            const notif = document.createElement('div');
+            notif.className = 'momotalk-notif';
+            notif.innerHTML = `<div class="momotalk-icon"><i class="fas fa-comment"></i></div><div class="momotalk-text">${msg}</div>`;
+            document.body.appendChild(notif);
+            
+            setTimeout(() => notif.classList.add('show'), 100);
+            setTimeout(() => {
+                notif.classList.remove('show');
+                setTimeout(() => notif.remove(), 500);
+            }, 3000);
+        });
+
+        // 5. Zen Mode
+        zenModeBtn.addEventListener('click', () => {
+            document.body.classList.toggle('zen-mode');
+        });
+
+        // 6. Tab Switching
+        tabAll.addEventListener('click', () => {
+            isFavoritesView = false;
+            tabAll.classList.add('active');
+            tabFav.classList.remove('active');
+            renderPlaylist();
+        });
+
+        tabFav.addEventListener('click', () => {
+            isFavoritesView = true;
+            tabFav.classList.add('active');
+            tabAll.classList.remove('active');
+            renderPlaylist();
+        });
+
+        // 7. Sleep Timer
+        let sleepTimer = null;
+        let sleepTimeOptions = [0, 15, 30, 60];
+        let sleepTimeIndex = 0;
+
+        sleepTimerBtn.addEventListener('click', () => {
+            sleepTimeIndex = (sleepTimeIndex + 1) % sleepTimeOptions.length;
+            const minutes = sleepTimeOptions[sleepTimeIndex];
+            
+            if (sleepTimer) clearTimeout(sleepTimer);
+            
+            if (minutes > 0) {
+                sleepTimerBtn.innerHTML = `<i class="fas fa-stopwatch"></i> Hẹn giờ tắt: ${minutes}p`;
+                sleepTimer = setTimeout(() => {
+                    pauseSong();
+                    sleepTimerBtn.innerHTML = `<i class="fas fa-stopwatch"></i> Hẹn giờ tắt: Tắt`;
+                    sleepTimeIndex = 0;
+                    showToast("Arona: Đã đến giờ đi ngủ rồi, Sensei!");
+                }, minutes * 60 * 1000);
+            } else {
+                sleepTimerBtn.innerHTML = `<i class="fas fa-stopwatch"></i> Hẹn giờ tắt: Tắt`;
+            }
+        });
+
+        // 8. Keyboard Shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (e.code === 'Space') {
+                e.preventDefault();
+                playBtn.click();
+            } else if (e.code === 'ArrowRight') {
+                audioPlayer.currentTime += 5;
+            } else if (e.code === 'ArrowLeft') {
+                audioPlayer.currentTime -= 5;
+            } else if (e.code === 'ArrowUp') {
+                e.preventDefault();
+                audioPlayer.volume = Math.min(1, audioPlayer.volume + 0.05);
+            } else if (e.code === 'ArrowDown') {
+                e.preventDefault();
+                audioPlayer.volume = Math.max(0, audioPlayer.volume - 0.05);
+            }
+        });
+
+        // 9. Loading Sequence
+        function initApplication() {
+            // Lấy elements bên trong hàm để đảm bảo DOM đã sẵn sàng
+            const lScreen = document.getElementById('loader-screen');
+            const lProgress = document.getElementById('loader-progress');
+            const lText = document.getElementById('loader-text');
+            const mPlayer = document.querySelector('.ba-player');
+
+            function startLoadingSequence() {
+                const steps = [
+                    { progress: 10, text: "Connecting to Shittim Chest..." },
+                    { progress: 30, text: "Verifying Sensei's ID..." },
+                    { progress: 50, text: "Arona is waking up..." },
+                    { progress: 70, text: "Loading Music Database..." },
+                    { progress: 85, text: "Preparing Snacks..." },
+                    { progress: 100, text: "Welcome back, Sensei!" }
+                ];
+
+                let currentStep = 0;
+
+                const interval = setInterval(() => {
+                    if (currentStep >= steps.length) {
+                        clearInterval(interval);
+                        finishLoading();
+                        return;
+                    }
+
+                    const step = steps[currentStep];
+                    if(lProgress) lProgress.style.width = step.progress + '%';
+                    if(lText) lText.innerText = step.text;
+                    
+                    currentStep++;
+                }, 300); // Tốc độ load
+            }
+
+            function finishLoading() {
+                setTimeout(() => {
+                    // Kích hoạt hiệu ứng mở cửa (thêm class finish)
+                    if(lScreen) lScreen.classList.add('finish');
+                    // Kích hoạt hiệu ứng hiện Player (thêm class loaded)
+                    if(mPlayer) mPlayer.classList.add('loaded');
+                }, 300);
+            }
+
+            // Khởi tạo
+            startLoadingSequence(); // Bắt đầu load ngay lập tức
+            loadSong(songIndex);
+            renderPlaylist();
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initApplication);
+        } else {
+            initApplication();
+        }
+    </script>
+</body>
+</html>
